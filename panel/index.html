@@ -264,6 +264,7 @@ html[data-theme="dark"] .usum b{color:#fff}
 .ua-r.isbusy{opacity:.7}
 .bspin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;margin-inline-end:.45rem;vertical-align:-2px;animation:bspin .7s linear infinite;font-style:normal}@keyframes bspin{to{transform:rotate(360deg)}}
 .btn.isbusy,button.isbusy{opacity:.85!important;cursor:progress!important}
+.pill.hxl{opacity:.5;min-width:2.2rem;text-align:center;animation:hxl 1s ease-in-out infinite alternate}@keyframes hxl{to{opacity:.2}}
 .hxp{cursor:help}.hxw{display:inline-grid;place-items:center;width:17px;height:17px;margin-inline-start:.3rem;border-radius:50%;background:#C98A12;color:#fff;font-style:normal;font-size:.7rem;font-weight:800;cursor:help;vertical-align:middle}
 .rq-hx{margin:.6rem 0 .2rem;padding:.75rem .95rem;border-radius:12px;background:rgba(10,164,173,.08);border:1px solid rgba(10,164,173,.28);display:flex;flex-direction:column;gap:.35rem;font-size:.86rem}.rq-hx b{color:#0A8F97;font-size:.92rem}.rq-hx.new{background:rgba(201,138,18,.08);border-color:rgba(201,138,18,.3)}.rq-hx.new b{color:#A8730F}
 .rq-hx .hxy{display:flex;flex-wrap:wrap;gap:.35rem}.rq-hx .hxy span{padding:.15rem .55rem;border-radius:8px;background:var(--card);border:1px solid var(--line)}.rq-hx .hxy i{font-style:normal;font-weight:800;margin-inline-end:.35rem}.rq-hx small,.rq-hx>span{color:var(--muted)}.rq-hx em{font-style:normal;font-size:.8rem;color:#A8730F}
@@ -980,7 +981,8 @@ function rqMsg(r) {
 }
 function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests || []; try { var cb = cacheBox(); if (cb) cb.setItem('bp_rq', JSON.stringify({ k: cacheKey(), d: RQ.list })); } catch (e) {} return RQ.list; }); }
 /* سجل المشاركة من 1445 هـ: من ملف «الجهات المشاركة في برنامج بيان» */
-function rqHistLoad() { if (!RQ.histP) RQ.histP = api('history').then(function (j) { RQ.hist = j.history || []; RQ.hc = {}; return RQ.hist; }, function () { RQ.histP = null; }); return RQ.histP; }
+function rqHistLoad() { if (!RQ.histP) RQ.histP = api('history').then(function (j) { RQ.hist = j.history || []; RQ.hc = {}; try { var cb = cacheBox(); if (cb) cb.setItem('bp_hx', JSON.stringify({ k: cacheKey(), d: RQ.hist })); } catch (e) {} return RQ.hist; }, function () { RQ.histP = null; }); return RQ.histP; }
+function rqHistCached() { if (RQ.hist) return; try { var cb = cacheBox(), c = cb && JSON.parse(cb.getItem('bp_hx') || 'null'); if (c && c.k === cacheKey() && Array.isArray(c.d)) { RQ.hist = c.d; RQ.hc = {}; } } catch (e) {} }
 function rqK9(p) { p = String(p || '').replace(/\D/g, ''); return p.length >= 9 ? p.slice(-9) : ''; }
 function rqSems(h) { var o = []; String(h || '').replace(/(14\d\d)[^:\n]*:([^\n]*)/g, function (m, y, f) { f.replace(/ف\s*(\d)/g, function (z, n) { o.push(y + ' ف' + n); }); }); return o; }
 function rqHist(r) {
@@ -1003,7 +1005,7 @@ function rqHBox(r) {
 }
 function rqHN(n) { return n === 1 ? 'فصلاً واحداً' : n === 2 ? 'فصلين' : n <= 10 ? n + ' فصول' : n + ' فصلاً'; }
 function rqHCell(r) {
-  var h = rqHist(r); if (!h) return r.Track === 'new' ? '<span class="pill a">أول مرة</span>' : '<span class="pill n">مشاركة سابقة</span>';
+  var h = rqHist(r); if (!h) return '<span class="pill hxl">…</span>';
   var warn = !h.n && r.Track !== 'new' ? 'ذكرت الجهة أنها شاركت سابقاً، ولم توجد في سجل المشاركة' : h.n && r.Track === 'new' ? 'اختارت الجهة «أول مرة»، لكنها موجودة في سجل المشاركة' : '';
   return (h.n ? '<span class="pill n hxp" title="' + esc(h.sems.join('، ')) + '">شاركت ' + rqHN(h.n) + '</span>' : '<span class="pill a">جديدة</span>') + (warn ? '<i class="hxw" title="' + esc(warn) + '">!</i>' : '');
 }
@@ -1040,7 +1042,7 @@ var RQ_FX = [
   { c: 'ent', k: 'city', t: 'المدينة', v: function (r) { return String(r.City || '').trim() || 'غير محددة'; } },
   { c: 'pk', k: 'pk', t: 'الباقة', one: 1, v: function (r) { return r.Package || '__none'; }, l: function (x) { return x === '__none' ? 'غير مصنّفة' : x; } },
   { c: 'rk', k: 'rk', t: 'المجتازون لركائز', v: function (r) { var k = rqRk(r); return !k ? '' : !k.n || !k.ok ? 'لا يوجد مجتاز' : k.ok === k.n ? 'جميع المعلمين' : 'بعض المعلمين'; } },
-  { c: 'tr', k: 'hx', t: 'المشاركة', one: 1, v: function (r) { var h = rqHist(r); return h ? (h.n ? 'prev' : 'new') : (r.Track === 'new' ? 'new' : 'prev'); }, l: function (x) { return x === 'new' ? 'جديدة' : 'شاركت سابقاً'; } },
+  { c: 'tr', k: 'hx', t: 'المشاركة', one: 1, v: function (r) { var h = rqHist(r); return h ? (h.n ? 'prev' : 'new') : ''; }, l: function (x) { return x === 'new' ? 'جديدة' : 'شاركت سابقاً'; } },
   { c: 'per', k: 'prd', t: 'الفترة', v: function (r) { return rqPer(r) || 'غير محددة'; }, s: function (a, b) { var o = ['صباحي', 'عصر', 'مغرب', 'غير محددة']; return o.indexOf(a) - o.indexOf(b); } },
   { c: 'date', k: 'per', t: 'المدة', one: 1, opts: ['0', '6', '29'], has: function (r, x) { return rqDay10(r) >= daysAgo(+x); }, l: function (x) { return { 0: 'اليوم', 6: 'آخر 7 أيام', 29: 'آخر 30 يوماً' }[x]; } },
   { c: 'date', k: 'day', t: 'التاريخ', v: rqDay10, s: function (a, b) { return a < b ? 1 : -1; } },
@@ -1087,7 +1089,7 @@ function rqPop(c, rows, draw) {
 
 VIEWS.reqs = function (v) {
   v.innerHTML = '<div class="h"><h2>طلبات الانضمام</h2><input class="search" type="text" placeholder="بحث باسم الجهة أو الحي أو المسؤول…" id="q" value="' + esc(RQ.q) + '"><select id="tr" style="width:auto"><option value="">كل المسارات</option><option value="new">أول مرة (مختصر)</option><option value="old">مشاركة سابقة (كامل)</option></select><span class="sp"></span><button class="btn ghost sm rfb" id="rf"><svg class="rfi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحديث</span></button></div><div id="pks"></div><div id="chips"></div><div id="fxs"></div><div class="card" id="list"></div>';
-  var fromCache = false;
+  var fromCache = false; rqHistCached();
   if (!RQ.list) { var cq = rqCached(); if (cq) { RQ.list = cq; fromCache = true; } }
   if (!RQ.list) skelInto($('#list'), SK_REQ);
   $('#tr').value = RQ.tr;
@@ -1153,7 +1155,7 @@ VIEWS.reqs = function (v) {
   $('#rf').onclick = function () { var b = this; rfBusy(b); skelInto($('#list'), ['جارٍ تحديث الطلبات', 'جلب آخر المستجدات', 'لحظات وتظهر']); rqLoad().then(function () { draw(); skelReveal($('#list')); rfDone(b, true); }, function (e) { rfDone(b, false); throw e; }).catch(function (e) { toast(e.message, true); }); };
   if (fromCache) { draw(); syncShow('on'); rqLoad().then(function () { if (S.tab === 'reqs' && document.body.contains(v)) draw(); syncShow('ok'); }).catch(function () { syncShow('bad'); }); }
   else if (RQ.list) draw(); else rqLoad().then(function () { if (S.tab === 'reqs') { draw(); skelReveal($('#list')); } }).catch(function (e) { $('#list').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; });
-  if (!RQ.hist) rqHistLoad().then(function () { if (RQ.hist && S.tab === 'reqs' && document.body.contains(v) && RQ.list) draw(); });
+  var hx0 = RQ.hist; rqHistLoad().then(function () { if (RQ.hist && RQ.hist !== hx0 && S.tab === 'reqs' && document.body.contains(v) && RQ.list) draw(); });
 };
 
 function rqDupBox(r, f) {
