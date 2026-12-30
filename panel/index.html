@@ -1016,10 +1016,15 @@ function rqHBox0(r, h) {
   return '<div class="rq-hx"><b>شاركت ' + rqHN(h.n) + ' منذ 1445 هـ</b><div class="hxy">' + Object.keys(Y).map(function (y) { return '<span><i>' + y + ' هـ</i>' + Y[y].join('، ') + '</span>'; }).join('') + '</div>' +
     '<small>' + h.rows.map(function (x) { return esc(x.n) + (x.s ? ' — ' + esc(x.s) : ''); }).join(' · ') + '</small>' + (r.Track === 'new' ? '<em>اختارت الجهة «أول مرة»</em>' : '') + '</div>';
 }
-function rqApMsg(n) {
-  if (!n) return '';
-  var t = 'السلام عليكم ورحمة الله وبركاته،\n\nتم اعتماد الباقة المجانية لكم، على أن تكون لمنهج الحروف.\n\n' + (n === 1 ? 'نأمل إفادتنا، ما المرحلة التي قدّمتها المعلمة المرشحة للأطفال في الفصل الأول من هذا العام؟' : 'نأمل إفادتنا: بالنسبة للمعلمين/المعلمات المرشحين من قِبَلِكُم، ما المرحلة التي قدّموها للأطفال في الفصل الأول من هذا العام؟') + '\n\n> برنامج بيان';
-  return '<div class="rq-apm"><div class="q">' + esc(t.replace('> برنامج بيان', '— برنامج بيان')) + '</div><div class="ft"><button type="button" class="apb" data-cp="' + esc(t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15V5a2 2 0 0 1 2-2h10"/></svg>' + 'نسخ رسالة الاعتماد</button><span class="tag">' + (n === 1 ? 'معلمة واحدة' : n + ' معلمين') + '</span></div></div>';
+function rqApMsg(r, TL) {
+  var n = TL.length; if (!n) return '';
+  var f = /نسائي/.test(r.Kind || ''), nm = TL.map(function (t) { return String(t.n).trim(); });
+  var q = n === 1
+    ? 'نأمل إفادتنا، ما المرحلة التي ' + (f ? 'قدّمتها المعلمة المرشحة' : 'قدّمها المعلم المرشح') + ' «' + nm[0] + '» للأطفال في الفصل الأول من هذا العام؟'
+    : 'نأمل إفادتنا بالمرحلة التي ' + (f ? 'قدّمتها كل معلمة من المعلمات المرشحات' : 'قدّمها كل معلم من المعلمين المرشحين') + ' للأطفال في الفصل الأول من هذا العام:\n\n' + nm.map(function (x, i) { return (i + 1) + '. ' + x + ': '; }).join('\n');
+  var t = 'السلام عليكم ورحمة الله وبركاته،\n\nتم اعتماد الباقة المجانية لكم، على أن تكون لمنهج الحروف.\n\n' + q + '\n\n> برنامج بيان';
+  var tag = n === 1 ? (f ? 'معلمة واحدة' : 'معلم واحد') : n === 2 ? (f ? 'معلمتان' : 'معلمان') : n + (f ? ' معلمات' : ' معلمين');
+  return '<div class="rq-apm"><div class="q">' + esc(t.replace('> برنامج بيان', '— برنامج بيان')) + '</div><div class="ft"><button type="button" class="apb" data-cp="' + esc(t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15V5a2 2 0 0 1 2-2h10"/></svg>' + 'نسخ رسالة الاعتماد</button><span class="tag">' + tag + '</span></div></div>';
 }
 function rqHN(n) { return n === 1 ? 'فصلاً واحداً' : n === 2 ? 'فصلين' : n <= 10 ? n + ' فصول' : n + ' فصلاً'; }
 function rqHCell(r) {
@@ -1209,7 +1214,7 @@ function rqOpen(r) {
     sec('التواصل', [[r.Track === 'new' ? 'المسؤول' : 'المشرف العام', esc(r.Contact), 0, r.Contact], ['الجوال', ph(r.Phone), 0, r.Phone], ['المشرف المتابع', esc(fol), 0, fol], ['جوال المشرف المتابع', ph(folP), 0, folP], ['البريد', r.Email ? '<span dir="ltr">' + esc(r.Email) + '</span>' : '', 1, r.Email]], '',
       cpAll([['الجهة', r.Entity], [r.Track === 'new' ? 'المسؤول' : 'المشرف العام', r.Contact], ['الجوال', r.Phone], ['المشرف المتابع', fol], ['جوال المشرف المتابع', folP], ['البريد', r.Email]])) +
     sec('الدراسة', [['فترة العمل', esc(rqPer(r) || per)], ['أيام الدراسة', esc(days)], ['الطلاب المتوقعون', esc(exp)], ['عدد المرشحين', esc(rqTCnt(r))]]) +
-    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + cpAll(TL.map(function (t) { return ['', t.n + (t.p ? ' — ' + t.p : '')]; })) + '</h4><ol class="rq-t">' + tch + '</ol>' + rqApMsg(TL.length) + '</section>' : '') +
+    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + cpAll(TL.map(function (t) { return ['', t.n + (t.p ? ' — ' + t.p : '')]; })) + '</h4><ol class="rq-t">' + tch + '</ol>' + rqApMsg(r, TL) + '</section>' : '') +
     '</div>' +
     sec('الالتزام والإقرارات', [['اتفاقية الالتزام', lk(agr, 'عرض الاتفاقية الموقّعة'), 1], ['الإقرارات', lk(ack, 'عرض المرفق'), 1]], 'full') +
     (rest.length ? sec('بيانات أخرى', rest, 'full') : '') +
