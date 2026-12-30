@@ -266,6 +266,10 @@ html[data-theme="dark"] .usum b{color:#fff}
 .btn.isbusy,button.isbusy{opacity:.85!important;cursor:progress!important}
 .pill.hxl{opacity:.5;min-width:2.2rem;text-align:center;animation:hxl 1s ease-in-out infinite alternate}@keyframes hxl{to{opacity:.2}}
 .rq-hx.wd{background:rgba(201,138,18,.1);border-color:rgba(201,138,18,.4)}.rq-hx.wd b{color:#A8730F}html[data-theme="dark"] .rq-hx.wd b{color:#F2C46B}
+.rq-apm{margin-top:.9rem;background:rgba(127,140,170,.07);border-radius:12px;padding:.8rem .95rem;border-inline-start:4px solid #C9724F}.rq-apm .q{font-size:.86rem;line-height:1.95;white-space:pre-line}
+.rq-apm .ft{display:flex;gap:.5rem;align-items:center;margin-top:.6rem}.rq-apm .tag{font-size:.75rem;color:#A8673F;background:rgba(201,114,79,.13);border-radius:6px;padding:.1rem .5rem}
+.rq-apm .apb{display:inline-flex;align-items:center;gap:.4rem;background:#C9724F;color:#fff;border:0;border-radius:9px;padding:.4rem .9rem;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.rq-apm .apb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rq-apm .apb:hover{filter:brightness(1.07)}.rq-apm .apb.ok{background:#2F9E6E}
+html[data-theme="dark"] .rq-apm{background:rgba(0,0,0,.18)}html[data-theme="dark"] .rq-apm .tag{color:#E5B08E}
 .hxp{cursor:help}.hxw{display:inline-grid;place-items:center;width:17px;height:17px;margin-inline-start:.3rem;border-radius:50%;background:#C98A12;color:#fff;font-style:normal;font-size:.7rem;font-weight:800;cursor:help;vertical-align:middle}
 .rq-hx{margin:.6rem 0 .2rem;padding:.75rem .95rem;border-radius:12px;background:rgba(10,164,173,.08);border:1px solid rgba(10,164,173,.28);display:flex;flex-direction:column;gap:.35rem;font-size:.86rem}.rq-hx b{color:#0A8F97;font-size:.92rem}.rq-hx.new{background:rgba(201,138,18,.08);border-color:rgba(201,138,18,.3)}.rq-hx.new b{color:#A8730F}
 .rq-hx .hxy{display:flex;flex-wrap:wrap;gap:.35rem}.rq-hx .hxy span{padding:.15rem .55rem;border-radius:8px;background:var(--card);border:1px solid var(--line)}.rq-hx .hxy i{font-style:normal;font-weight:800;margin-inline-end:.35rem}.rq-hx small,.rq-hx>span{color:var(--muted)}.rq-hx em{font-style:normal;font-size:.8rem;color:#A8730F}
@@ -1012,6 +1016,11 @@ function rqHBox0(r, h) {
   return '<div class="rq-hx"><b>شاركت ' + rqHN(h.n) + ' منذ 1445 هـ</b><div class="hxy">' + Object.keys(Y).map(function (y) { return '<span><i>' + y + ' هـ</i>' + Y[y].join('، ') + '</span>'; }).join('') + '</div>' +
     '<small>' + h.rows.map(function (x) { return esc(x.n) + (x.s ? ' — ' + esc(x.s) : ''); }).join(' · ') + '</small>' + (r.Track === 'new' ? '<em>اختارت الجهة «أول مرة»</em>' : '') + '</div>';
 }
+function rqApMsg(n) {
+  if (!n) return '';
+  var t = 'السلام عليكم ورحمة الله وبركاته،\n\nتم اعتماد الباقة المجانية لكم، على أن تكون لمنهج الحروف.\n\n' + (n === 1 ? 'نأمل إفادتنا، ما المرحلة التي قدّمتها المعلمة المرشحة للأطفال في الفصل الأول من هذا العام؟' : 'نأمل إفادتنا: بالنسبة للمعلمين/المعلمات المرشحين من قِبَلِكُم، ما المرحلة التي قدّموها للأطفال في الفصل الأول من هذا العام؟') + '\n\n> برنامج بيان';
+  return '<div class="rq-apm"><div class="q">' + esc(t.replace('> برنامج بيان', '— برنامج بيان')) + '</div><div class="ft"><button type="button" class="apb" data-cp="' + esc(t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15V5a2 2 0 0 1 2-2h10"/></svg>' + 'نسخ رسالة الاعتماد</button><span class="tag">' + (n === 1 ? 'معلمة واحدة' : n + ' معلمين') + '</span></div></div>';
+}
 function rqHN(n) { return n === 1 ? 'فصلاً واحداً' : n === 2 ? 'فصلين' : n <= 10 ? n + ' فصول' : n + ' فصلاً'; }
 function rqHCell(r) {
   var h = rqHist(r); if (!h) return '<span class="pill hxl">…</span>';
@@ -1200,7 +1209,7 @@ function rqOpen(r) {
     sec('التواصل', [[r.Track === 'new' ? 'المسؤول' : 'المشرف العام', esc(r.Contact), 0, r.Contact], ['الجوال', ph(r.Phone), 0, r.Phone], ['المشرف المتابع', esc(fol), 0, fol], ['جوال المشرف المتابع', ph(folP), 0, folP], ['البريد', r.Email ? '<span dir="ltr">' + esc(r.Email) + '</span>' : '', 1, r.Email]], '',
       cpAll([['الجهة', r.Entity], [r.Track === 'new' ? 'المسؤول' : 'المشرف العام', r.Contact], ['الجوال', r.Phone], ['المشرف المتابع', fol], ['جوال المشرف المتابع', folP], ['البريد', r.Email]])) +
     sec('الدراسة', [['فترة العمل', esc(rqPer(r) || per)], ['أيام الدراسة', esc(days)], ['الطلاب المتوقعون', esc(exp)], ['عدد المرشحين', esc(rqTCnt(r))]]) +
-    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + cpAll(TL.map(function (t) { return ['', t.n + (t.p ? ' — ' + t.p : '')]; })) + '</h4><ol class="rq-t">' + tch + '</ol></section>' : '') +
+    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + cpAll(TL.map(function (t) { return ['', t.n + (t.p ? ' — ' + t.p : '')]; })) + '</h4><ol class="rq-t">' + tch + '</ol>' + rqApMsg(TL.length) + '</section>' : '') +
     '</div>' +
     sec('الالتزام والإقرارات', [['اتفاقية الالتزام', lk(agr, 'عرض الاتفاقية الموقّعة'), 1], ['الإقرارات', lk(ack, 'عرض المرفق'), 1]], 'full') +
     (rest.length ? sec('بيانات أخرى', rest, 'full') : '') +
