@@ -270,6 +270,10 @@ html[data-theme="dark"] .usum b{color:#fff}
 .rq-apm .ft{display:flex;gap:.5rem;align-items:center;margin-top:.6rem}.rq-apm .tag{font-size:.75rem;color:#A8673F;background:rgba(201,114,79,.13);border-radius:6px;padding:.1rem .5rem}
 .rq-apm .apb{display:inline-flex;align-items:center;gap:.4rem;background:#C9724F;color:#fff;border:0;border-radius:9px;padding:.4rem .9rem;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.rq-apm .apb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rq-apm .apb:hover{filter:brightness(1.07)}.rq-apm .apb.ok{background:#2F9E6E}
 html[data-theme="dark"] .rq-apm{background:rgba(0,0,0,.18)}html[data-theme="dark"] .rq-apm .tag{color:#E5B08E}
+.rq-org{margin-top:.9rem;padding:.8rem .95rem;border-radius:12px;border:1px dashed rgba(10,164,173,.45);background:rgba(10,164,173,.05)}.rq-org h5{margin:0 0 .5rem;font-size:.86rem;color:#0A8F97;display:flex;gap:.4rem;align-items:center}.rq-org h5 b{background:#0AA4AD;color:#fff;border-radius:999px;padding:0 .45rem;font-size:.75rem}
+.rq-org ol{margin:0 0 .6rem;padding-inline-start:1.2rem;display:flex;flex-direction:column;gap:.35rem}.rq-org li{font-size:.86rem}.rq-org li .on{font-weight:700;margin-inline-end:.4rem}.rq-org li .pill{font-size:.72rem}.rq-org li small{display:block;color:var(--muted);font-size:.74rem}
+.rq-org .apb.og{display:inline-flex;align-items:center;gap:.4rem;background:#0AA4AD;color:#fff;border:0;border-radius:9px;padding:.4rem .9rem;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}.rq-org .apb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rq-org .apb.ok{background:#2F9E6E}
+html[data-theme="dark"] .rq-org h5{color:#4FD1D9}
 .hxp{cursor:help}.hxw{display:inline-grid;place-items:center;width:17px;height:17px;margin-inline-start:.3rem;border-radius:50%;background:#C98A12;color:#fff;font-style:normal;font-size:.7rem;font-weight:800;cursor:help;vertical-align:middle}
 .rq-hx{margin:.6rem 0 .2rem;padding:.75rem .95rem;border-radius:12px;background:rgba(10,164,173,.08);border:1px solid rgba(10,164,173,.28);display:flex;flex-direction:column;gap:.35rem;font-size:.86rem}.rq-hx b{color:#0A8F97;font-size:.92rem}.rq-hx.new{background:rgba(201,138,18,.08);border-color:rgba(201,138,18,.3)}.rq-hx.new b{color:#A8730F}
 .rq-hx .hxy{display:flex;flex-wrap:wrap;gap:.35rem}.rq-hx .hxy span{padding:.15rem .55rem;border-radius:8px;background:var(--card);border:1px solid var(--line)}.rq-hx .hxy i{font-style:normal;font-weight:800;margin-inline-end:.35rem}.rq-hx small,.rq-hx>span{color:var(--muted)}.rq-hx em{font-style:normal;font-size:.8rem;color:#A8730F}
@@ -1026,6 +1030,30 @@ function rqApMsg(r, TL) {
   var tag = n === 1 ? (f ? 'معلمة واحدة' : 'معلم واحد') : n === 2 ? (f ? 'معلمتان' : 'معلمان') : n + (f ? ' معلمات' : ' معلمين');
   return '<div class="rq-apm"><div class="q">' + esc(t.replace('> برنامج بيان', '— برنامج بيان')) + '</div><div class="ft"><button type="button" class="apb" data-cp="' + esc(t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15V5a2 2 0 0 1 2-2h10"/></svg>' + 'نسخ رسالة الاعتماد</button><span class="tag">' + tag + '</span></div></div>';
 }
+/* مسجلو ركائز من جهة الطلب وغير المرشحين فيه */
+function rqOrgLoad() { if (!RQ.orgP) RQ.orgP = api('rkOrg').then(function (j) { RQ.org = j.people || []; RQ.oc = {}; }, function () { RQ.orgP = null; }); return RQ.orgP; }
+var RQ_OG = ['مدرسه', 'دار', 'مسجد', 'جامع', 'مجمع', 'حلقات', 'حلقه', 'جمعيه', 'تحفيظ', 'لتحفيظ', 'قران', 'كريم', 'خيريه', 'نسائيه', 'محافظه', 'تعليمي', 'قراءه', 'صباحي', 'مسائي', 'حي', 'تابع', 'تابعه', 'لا', 'يوجد', 'لايوجد', 'برنامج'];
+function rqOK(t) { return rqNorm(t).replace(/[^\u0621-\u064A ]/g, ' ').split(' ').map(function (w) { w = w.replace(/^بال/, '').replace(/^ال/, '').replace(/^لل/, ''); if (/^ب/.test(w) && w.length >= 5) w = w.slice(1); return w; }).filter(function (w) { return w.length >= 2 && RQ_OG.indexOf(w) < 0; }); }
+function rqOSim(A, B, city, one) { if (!A.length || !B.length) return false; var s = A.length <= B.length ? A : B, l = s === A ? B : A; if (!s.every(function (w) { return l.indexOf(w) > -1; })) return false; return s.length >= 2 || (one && s[0].length >= 5 && city); }
+function rqOrg(r, TL) {
+  if (!RQ.org) return null; RQ.oc = RQ.oc || {}; if (RQ.oc[r.Ref]) return RQ.oc[r.Ref];
+  var X = r.Extra || {}, SP = [r.Phone].concat(Object.keys(X).filter(function (k) { return /جوال/.test(k) && /مشرف/.test(k); }).map(function (k) { return X[k]; })).map(rqK9).filter(Boolean);
+  var TP = TL.map(function (t) { return rqK9(t.p); }).filter(Boolean), E = rqOK(r.Entity), C = rqOK(r.City || ''), M = {};
+  RQ.org.forEach(function (x) {
+    if ((x.p && TP.indexOf(x.p) > -1) || TL.some(function (t) { if (rqSameT(t.n, x.n)) return true; var u = rqTK(t.n), w = rqTK(x.n); return u.length >= 2 && w.length >= 2 && u[0] === w[0] && u[u.length - 1] === w[w.length - 1]; })) return;
+    var cty = !C.length || rqOK(x.c).some(function (w) { return C.indexOf(w) > -1; });
+    if (!((x.sp && SP.indexOf(x.sp) > -1) || rqOSim(E, rqOK(x.e), cty) || rqOSim(E, rqOK(x.a), cty, 1))) return;
+    var k = x.p || rqNorm(x.n), o = M[k], bn = function (y) { return +(String(y.b).match(/\d+/) || [0])[0]; };
+    if (!o || bn(x) > bn(o) || (x.g && !o.g)) M[k] = x;
+  });
+  return (RQ.oc[r.Ref] = Object.keys(M).map(function (k) { return M[k]; }).sort(function (a, b) { return String(a.n).localeCompare(String(b.n), 'ar'); }));
+}
+function rqOSt(x) { var g = String(x.g || '').split('|'); if (g[1]) return /إعادة/.test(g[1]) ? ['b', 'لم يجتز — ' + g[0]] : ['g', 'اجتاز ' + g[0] + ' (' + g[1] + ')']; if (/اعتذر|يعتذر/.test(x.st || '')) return ['', 'اعتذر — ' + (x.b || '')]; return ['a', 'مسجل في ' + (x.b || 'ركائز')]; }
+function rqOrgBox(r, TL) {
+  var L = rqOrg(r, TL); if (!L || !L.length) return '';
+  var f = /نسائي/.test(r.Kind || ''), msg = 'ونفيدكم أن ' + (f ? 'المعلمات التالية أسماؤهن من جهتكم مسجلات' : 'المعلمين التالية أسماؤهم من جهتكم مسجلون') + ' في ركائز، فهل ترغبون بترشيح' + (f ? 'هن' : 'هم') + '؟\n\n' + L.map(function (x, i) { return (i + 1) + '. ' + x.n; }).join('\n');
+  return '<div class="rq-org"><h5>مسجلون في ركائز من الجهة نفسها، وغير مرشحين في الطلب <b>' + L.length + '</b></h5><ol>' + L.map(function (x) { var t = rqOSt(x); return '<li><span class="on">' + esc(x.n) + '</span><span class="pill ' + t[0] + '">' + esc(t[1]) + '</span>' + (x.e ? '<small>' + esc(x.e) + '</small>' : '') + '</li>'; }).join('') + '</ol><button type="button" class="apb og" data-cp="' + esc(msg) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15V5a2 2 0 0 1 2-2h10"/></svg>نسخ الأسماء للمشرف</button></div>';
+}
 function rqHN(n) { return n === 1 ? 'فصلاً واحداً' : n === 2 ? 'فصلين' : n <= 10 ? n + ' فصول' : n + ' فصلاً'; }
 function rqHCell(r) {
   var h = rqHist(r); if (!h) return '<span class="pill hxl">…</span>';
@@ -1178,7 +1206,7 @@ VIEWS.reqs = function (v) {
   $('#rf').onclick = function () { var b = this; rfBusy(b); skelInto($('#list'), ['جارٍ تحديث الطلبات', 'جلب آخر المستجدات', 'لحظات وتظهر']); rqLoad().then(function () { draw(); skelReveal($('#list')); rfDone(b, true); }, function (e) { rfDone(b, false); throw e; }).catch(function (e) { toast(e.message, true); }); };
   if (fromCache) { draw(); syncShow('on'); rqLoad().then(function () { if (S.tab === 'reqs' && document.body.contains(v)) draw(); syncShow('ok'); }).catch(function () { syncShow('bad'); }); }
   else if (RQ.list) draw(); else rqLoad().then(function () { if (S.tab === 'reqs') { draw(); skelReveal($('#list')); } }).catch(function (e) { $('#list').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; });
-  var hx0 = RQ.hist; rqHistLoad().then(function () { if (RQ.hist && RQ.hist !== hx0 && S.tab === 'reqs' && document.body.contains(v) && RQ.list) draw(); });
+  rqOrgLoad(); var hx0 = RQ.hist; rqHistLoad().then(function () { if (RQ.hist && RQ.hist !== hx0 && S.tab === 'reqs' && document.body.contains(v) && RQ.list) draw(); });
 };
 
 function rqDupBox(r, f) {
@@ -1214,7 +1242,7 @@ function rqOpen(r) {
     sec('التواصل', [[r.Track === 'new' ? 'المسؤول' : 'المشرف العام', esc(r.Contact), 0, r.Contact], ['الجوال', ph(r.Phone), 0, r.Phone], ['المشرف المتابع', esc(fol), 0, fol], ['جوال المشرف المتابع', ph(folP), 0, folP], ['البريد', r.Email ? '<span dir="ltr">' + esc(r.Email) + '</span>' : '', 1, r.Email]], '',
       cpAll([['الجهة', r.Entity], [r.Track === 'new' ? 'المسؤول' : 'المشرف العام', r.Contact], ['الجوال', r.Phone], ['المشرف المتابع', fol], ['جوال المشرف المتابع', folP], ['البريد', r.Email]])) +
     sec('الدراسة', [['فترة العمل', esc(rqPer(r) || per)], ['أيام الدراسة', esc(days)], ['الطلاب المتوقعون', esc(exp)], ['عدد المرشحين', esc(rqTCnt(r))]]) +
-    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + cpAll(TL.map(function (t) { return ['', t.n + (t.p ? ' — ' + t.p : '')]; })) + '</h4><ol class="rq-t">' + tch + '</ol>' + rqApMsg(r, TL) + '</section>' : '') +
+    (tch ? '<section class="rq-sec"><h4>' + (r.Track === 'new' ? 'المرشحون لركائز' : 'المعلمون المرشحون') + cpAll(TL.map(function (t) { return ['', t.n + (t.p ? ' — ' + t.p : '')]; })) + '</h4><ol class="rq-t">' + tch + '</ol>' + rqApMsg(r, TL) + rqOrgBox(r, TL) + '</section>' : '') +
     '</div>' +
     sec('الالتزام والإقرارات', [['اتفاقية الالتزام', lk(agr, 'عرض الاتفاقية الموقّعة'), 1], ['الإقرارات', lk(ack, 'عرض المرفق'), 1]], 'full') +
     (rest.length ? sec('بيانات أخرى', rest, 'full') : '') +
