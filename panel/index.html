@@ -265,6 +265,7 @@ html[data-theme="dark"] .usum b{color:#fff}
 .bspin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;margin-inline-end:.45rem;vertical-align:-2px;animation:bspin .7s linear infinite;font-style:normal}@keyframes bspin{to{transform:rotate(360deg)}}
 .btn.isbusy,button.isbusy{opacity:.85!important;cursor:progress!important}
 .pill.hxl{opacity:.5;min-width:2.2rem;text-align:center;animation:hxl 1s ease-in-out infinite alternate}@keyframes hxl{to{opacity:.2}}
+.rq-hx.wd{background:rgba(201,138,18,.1);border-color:rgba(201,138,18,.4)}.rq-hx.wd b{color:#A8730F}html[data-theme="dark"] .rq-hx.wd b{color:#F2C46B}
 .hxp{cursor:help}.hxw{display:inline-grid;place-items:center;width:17px;height:17px;margin-inline-start:.3rem;border-radius:50%;background:#C98A12;color:#fff;font-style:normal;font-size:.7rem;font-weight:800;cursor:help;vertical-align:middle}
 .rq-hx{margin:.6rem 0 .2rem;padding:.75rem .95rem;border-radius:12px;background:rgba(10,164,173,.08);border:1px solid rgba(10,164,173,.28);display:flex;flex-direction:column;gap:.35rem;font-size:.86rem}.rq-hx b{color:#0A8F97;font-size:.92rem}.rq-hx.new{background:rgba(201,138,18,.08);border-color:rgba(201,138,18,.3)}.rq-hx.new b{color:#A8730F}
 .rq-hx .hxy{display:flex;flex-wrap:wrap;gap:.35rem}.rq-hx .hxy span{padding:.15rem .55rem;border-radius:8px;background:var(--card);border:1px solid var(--line)}.rq-hx .hxy i{font-style:normal;font-weight:800;margin-inline-end:.35rem}.rq-hx small,.rq-hx>span{color:var(--muted)}.rq-hx em{font-style:normal;font-size:.8rem;color:#A8730F}
@@ -981,8 +982,8 @@ function rqMsg(r) {
 }
 function rqLoad() { return api('reqs').then(function (j) { RQ.list = j.requests || []; try { var cb = cacheBox(); if (cb) cb.setItem('bp_rq', JSON.stringify({ k: cacheKey(), d: RQ.list })); } catch (e) {} return RQ.list; }); }
 /* سجل المشاركة من 1445 هـ: من ملف «الجهات المشاركة في برنامج بيان» */
-function rqHistLoad() { if (!RQ.histP) RQ.histP = api('history').then(function (j) { RQ.hist = j.history || []; RQ.hc = {}; try { var cb = cacheBox(); if (cb) cb.setItem('bp_hx', JSON.stringify({ k: cacheKey(), d: RQ.hist })); } catch (e) {} return RQ.hist; }, function () { RQ.histP = null; }); return RQ.histP; }
-function rqHistCached() { if (RQ.hist) return; try { var cb = cacheBox(), c = cb && JSON.parse(cb.getItem('bp_hx') || 'null'); if (c && c.k === cacheKey() && Array.isArray(c.d)) { RQ.hist = c.d; RQ.hc = {}; } } catch (e) {} }
+function rqHistLoad() { if (!RQ.histP) RQ.histP = api('history').then(function (j) { RQ.hist = j.history || []; RQ.wd = j.withdrawn || []; RQ.hc = {}; try { var cb = cacheBox(); if (cb) cb.setItem('bp_hx', JSON.stringify({ k: cacheKey(), d: RQ.hist, w: RQ.wd })); } catch (e) {} return RQ.hist; }, function () { RQ.histP = null; }); return RQ.histP; }
+function rqHistCached() { if (RQ.hist) return; try { var cb = cacheBox(), c = cb && JSON.parse(cb.getItem('bp_hx') || 'null'); if (c && c.k === cacheKey() && Array.isArray(c.d)) { RQ.hist = c.d; RQ.wd = c.w || []; RQ.hc = {}; } } catch (e) {} }
 function rqK9(p) { p = String(p || '').replace(/\D/g, ''); return p.length >= 9 ? p.slice(-9) : ''; }
 function rqSems(h) { var o = []; String(h || '').replace(/(14\d\d)[^:\n]*:([^\n]*)/g, function (m, y, f) { f.replace(/ف\s*(\d)/g, function (z, n) { o.push(y + ' ف' + n); }); }); return o; }
 function rqHist(r) {
@@ -994,10 +995,18 @@ function rqHist(r) {
   }), S = {};
   rows.forEach(function (h) { rqSems(h.h).forEach(function (x) { S[x] = 1; }); });
   var sems = Object.keys(S).sort();
-  return (RQ.hc[r.Ref] = { n: sems.length, sems: sems, rows: rows });
+  var wd = (RQ.wd || []).filter(function (w) {
+    if ((w.p || []).some(function (x) { return P.indexOf(rqK9(x)) > -1; })) return true;
+    var we = rqEnt(w.n), ww = we.split(' ').filter(Boolean).length; return !!e && (we === e || (Math.min(eW, ww) >= 2 && rqSub(e, we)));
+  }), W = {}; wd.forEach(function (w) { var k = rqEnt(w.n) + '|' + w.y; if (!W[k]) W[k] = w; });
+  return (RQ.hc[r.Ref] = { n: sems.length, sems: sems, rows: rows, wd: Object.keys(W).map(function (k) { return W[k]; }) });
 }
 function rqHBox(r) {
   var h = rqHist(r); if (!h) return '';
+  var wdh = (h.wd || []).map(function (w) { return '<div class="rq-hx wd"><b>سبق أن قدّمت واعتذرت</b><span>' + esc(w.y) + (w.a ? ' عن طريق ' + esc(w.a) : '') + ' — «' + esc(w.n) + '»' + (w.s ? ' — المشرفة: ' + esc(String(w.s).replace(/^م\.\s*/, '').split(' - ')[0]) : '') + '</span></div>'; }).join('');
+  return rqHBox0(r, h) + wdh;
+}
+function rqHBox0(r, h) {
   if (!h.n) return '<div class="rq-hx new"><b>جديدة على بيان</b><span>لا توجد لها مشاركة في السجل من 1445 هـ</span>' + (r.Track !== 'new' ? '<em>ذكرت الجهة أنها شاركت سابقاً</em>' : '') + '</div>';
   var Y = {}; h.sems.forEach(function (x) { var p = x.split(' '); (Y[p[0]] = Y[p[0]] || []).push(p[1]); });
   return '<div class="rq-hx"><b>شاركت ' + rqHN(h.n) + ' منذ 1445 هـ</b><div class="hxy">' + Object.keys(Y).map(function (y) { return '<span><i>' + y + ' هـ</i>' + Y[y].join('، ') + '</span>'; }).join('') + '</div>' +
