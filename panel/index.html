@@ -755,10 +755,12 @@ function can(k) { return S.me.role === 'admin' || (S.me.perms || []).indexOf(k) 
 function pname(k) { var p = PERMS.find(function (x) { return x[0] === k; }); return p ? p[1] : k; }
 function buildForms() {
   var box = $('#fmenu'), pop = $('#fpop'), L = PERMS.filter(function (p) { return can(p[0]); });
-  if (S.me.role === 'teacher') L = L.filter(function (p) { return p[0] === 'rakaez'; });
+  if (S.me.role === 'teacher') L = L.filter(function (p) { return p[0] === 'rakaez' || p[0] === 'ikhtibar'; });
+  /* اختبار الطلاب للمعلم ومشرف بيان */
+  if (S.me.role === 'admin') L = L.filter(function (p) { return p[0] !== 'ikhtibar'; });
   /* ما له تبويب لا يتكرر في القائمة */
   if (S.me.role === 'sup' || S.me.role === 'edu') L = L.filter(function (p) { return p[0] !== 'visit' && (p[0] !== 'taqyeem' || S.me.role === 'edu'); });
-  $('#fbtn').textContent = S.me.role === 'teacher' ? 'شهادة ركائز' : 'الاستمارات ▾'; $('#fbtn').dataset.one = S.me.role === 'teacher' && L.length === 1 ? 'rakaez' : '';
+  var one = S.me.role === 'teacher' && L.length === 1; $('#fbtn').textContent = one ? L[0][1] : 'الاستمارات ▾'; $('#fbtn').dataset.one = one ? L[0][0] : '';
   if (S.me.role === 'admin') L = L.concat([['evid', 'الشواهد المرفوعة', 'إدارة']]);
   box.hidden = !L.length; if (!L.length) return;
   pop.innerHTML = L.map(function (p) { return '<button type="button" data-f="' + p[0] + '" aria-current="' + (S.tab === 'f_' + p[0]) + '">' + esc(p[1]) + (S.me.role === 'admin' ? '' : '<small>' + p[2] + '</small>') + '</button>'; }).join('');
@@ -2035,7 +2037,7 @@ var FORM_K = {
 };
 var FORM_LV = ['المستوى الأول: الحروف', 'المستوى الثاني: الحركات والمدود', 'المستوى الثالث: التنوينات والسكون والشدّات', 'المستوى الرابع: خاتمة التلاوة'];
 /* استمارات تظهر تلقائياً لكل دور دون تفعيلها من الصلاحيات (يطابق perms_ في الخادم) */
-var AUTO_P = { 'مشرف': ['receipt', 'visit', 'taqyeem'], 'مشرف تعليمي': ['visit'] };
+var AUTO_P = { 'مشرف': ['receipt', 'visit', 'taqyeem'], 'مشرف تعليمي': ['visit', 'receipt', 'taqyeem', 'ikhtibar'], 'معلم': ['ikhtibar'] };
 function dirH() { return S.d.dir || S.d.halaqat.map(function (h) { var t = U(h.TeacherID), e = E(h.EntityID); return { HalaqaID: h.HalaqaID, Name: h.Name, EntityID: h.EntityID, EntityName: e.Name, Hood: e.Hood, Kind: e.Kind, Period: h.Period, TeacherName: t.Name, TeacherPhone: t.Phone, SupName: (supsOf(h.EntityID)[0] || {}).Name, Level: h.Level, Count: studentsOf(h.HalaqaID).filter(function (s) { return s.Status !== 'منسحب'; }).length }; }); }
 function semester() { var m = +today().slice(5, 7); return m >= 8 || m <= 1 ? 'الأول' : 'الثاني'; }
 function formView(k) {
@@ -2055,7 +2057,7 @@ function formView(k) {
 }
 /* البيانات المعروفة عن الحلقة بأسماء خانات كل استمارة */
 function formInfo(k, h) {
-  var sup = S.me.role === 'sup', lv = LEVELS.indexOf(h.Level), o = { supType: sup ? 'مشرف/ـة الحلقة/الفصل' : 'مشرف/ـة بيان' };
+  var tch = S.me.role === 'teacher', sup = S.me.role === 'sup' || tch, lv = LEVELS.indexOf(h.Level), o = { supType: tch ? 'معلم/ـة الحلقة/الفصل' : sup ? 'مشرف/ـة الحلقة/الفصل' : 'مشرف/ـة بيان' };
   var kd = /نسائي/.test(h.Kind || '') ? 'دار نسائية' : h.Kind ? 'حلقة قرآنية' : '', pr = PERIODS.indexOf(h.Period);
   if (sup) o[k === 'ikhtibar' ? 'sup' : 'halaqaSup'] = S.me.Name;
   o.teacher = h.TeacherName;
