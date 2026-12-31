@@ -972,6 +972,8 @@ function rqGoSafe(r, st, ref, run) {
 function rqNext(r) { if (r.Package !== RQ_JF || rqClosed(r)) return ''; return { 'جديد': RQ_VF, 'التحقق من الشهادات': RQ_PRE, 'موافقة مبدئية': 'اعتماد الجهة', 'غير مستوفية الشرط': 'رسالة بالشرط' }[r.Status] || ''; }
 var RQ_OUT = ['لم ترد', 'ردّت وموافقة', 'ردّت وتعتذر', 'تحتاج متابعة لاحقاً'];
 var RQ = { list: null, st: '', tr: '', pk: '', q: '' };
+try { (function () { var f = JSON.parse(localStorage.getItem('bp_rqf') || 'null'); if (f) { RQ.st = f.st || ''; RQ.tr = f.tr || ''; RQ.pk = f.pk || ''; RQ.q = f.q || ''; RQ.fx = f.fx || {}; } })(); } catch (e) {}
+function rqSaveF() { try { localStorage.setItem('bp_rqf', JSON.stringify({ st: RQ.st, tr: RQ.tr, pk: RQ.pk, q: RQ.q, fx: RQ.fx || {} })); } catch (e) {} }
 function rqPill(st) { return '<span class="pill st-' + String(st).split(' ')[0] + '">' + esc(st) + '</span>'; }
 function rqLast(r) { return r.Log && r.Log[0]; }
 var RQ_DUE = /\n?موعد المتابعة: (\d{4}-\d\d-\d\d)\s*$/;
@@ -1145,6 +1147,7 @@ VIEWS.reqs = function (v) {
   if (!RQ.list) skelInto($('#list'), SK_REQ);
   $('#tr').value = RQ.tr;
   function draw() {
+    rqSaveF();
     RQ.scAt = Date.now(); /* إعادة الرسم قد تُحرّك الصفحة، فلا تُغلق قائمة الفلتر */
     var ALL = RQ.list || [], DUP = rqDups(ALL), hid = ALL.filter(rqHidden), VIS = ALL.filter(function (r) { return !rqHidden(r); }), cls = VIS.filter(rqClosed), L = VIS.filter(function (r) { return !rqClosed(r); }), GRP = {}, GC = {}, gi = 0; L.forEach(function (r) { var k = rqDupKey(r); if (k) (GRP[k] = GRP[k] || []).push(r); }); L.forEach(function (r) { var k = rqDupKey(r); if (k && GRP[k].length > 1 && GC[k] == null) GC[k] = gi++ % 6; }); var nd = L.filter(function (r) { return GC[rqDupKey(r)] != null; }).length, SIM = {}; L.forEach(function (r) { var x = rqSims(r).filter(function (y) { return L.indexOf(y.o) > -1; }); if (x.length) SIM[r.Ref] = x; }); var ns = Object.keys(SIM).length;
     if (RQ.st === '__hid') L = hid; else if (RQ.st === 'مغلقة') L = cls;
@@ -1167,7 +1170,7 @@ VIEWS.reqs = function (v) {
     $('#tr').value = RQ.tr;
     var ACT = []; RQ_FX.forEach(function (f, i) { if (f.k !== 'st' && f.k !== 'pk') rqSel(f).forEach(function (x) { ACT.push([i, x, f.t + ': ' + (f.l ? f.l(x) : x)]); }); });
     $('#fxs').innerHTML = ACT.length ? '<div class="rqfx">' + ACT.map(function (a) { return '<button type="button" data-i="' + a[0] + '" data-v="' + esc(a[1]) + '" aria-label="إزالة ' + esc(a[2]) + '">' + esc(a[2]) + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'; }).join('') + '<button type="button" class="all">مسح الفلاتر</button></div>' : '';
-    $$('#fxs button', v).forEach(function (b) { b.onclick = function () { if (b.classList.contains('all')) { RQ.fx = {}; RQ.tr = ''; } else { var f = RQ_FX[+b.dataset.i]; rqSetF(f, rqSel(f).filter(function (x) { return x !== b.dataset.v; })); } draw(); }; });
+    $$('#fxs button', v).forEach(function (b) { b.onclick = function () { if (b.classList.contains('all')) { RQ.fx = {}; RQ.tr = ''; RQ.st = ''; RQ.pk = ''; RQ.q = ''; var qi = $('#q'); if (qi) qi.value = ''; var ti = $('#tr'); if (ti) ti.value = ''; } else { var f = RQ_FX[+b.dataset.i]; rqSetF(f, rqSel(f).filter(function (x) { return x !== b.dataset.v; })); } draw(); }; });
     var par = {}, fd = function (x) { while (par[x] && par[x] !== x) x = par[x]; return x; }, un = function (a, b) { a = fd(a); b = fd(b); if (a !== b) par[b] = a; };
     L.forEach(function (r) { var k = rqDupKey(r); if (GC[k] != null) un(GRP[k][0].Ref, r.Ref); (SIM[r.Ref] || []).forEach(function (y) { un(r.Ref, y.o.Ref); }); });
     var seen = {}, F2 = []; F.forEach(function (r) { var c = fd(r.Ref); if (seen[c]) return; seen[c] = 1; F.forEach(function (x) { if (fd(x.Ref) === c) F2.push(x); }); }); F = F2;
@@ -1202,7 +1205,7 @@ VIEWS.reqs = function (v) {
     if (!RQ.rk || Date.now() - RQ.rkAt >= 6e5) rqRkLoad(function () { if (S.tab === 'reqs' && document.body.contains(v) && !(document.activeElement && document.activeElement.classList.contains('pksel'))) draw(); });
   }
   $('#q').oninput = function () { RQ.q = this.value; draw(); };
-  $('#tr').onchange = function () { RQ.tr = this.value; draw(); };
+  $('#tr').value = RQ.tr || ''; $('#tr').onchange = function () { RQ.tr = this.value; draw(); };
   $('#rf').onclick = function () { var b = this; rfBusy(b); skelInto($('#list'), ['جارٍ تحديث الطلبات', 'جلب آخر المستجدات', 'لحظات وتظهر']); rqLoad().then(function () { draw(); skelReveal($('#list')); rfDone(b, true); }, function (e) { rfDone(b, false); throw e; }).catch(function (e) { toast(e.message, true); }); };
   if (fromCache) { draw(); syncShow('on'); rqLoad().then(function () { if (S.tab === 'reqs' && document.body.contains(v)) draw(); syncShow('ok'); }).catch(function () { syncShow('bad'); }); }
   else if (RQ.list) draw(); else rqLoad().then(function () { if (S.tab === 'reqs') { draw(); skelReveal($('#list')); } }).catch(function (e) { $('#list').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; });
@@ -1234,7 +1237,7 @@ function rqOpen(r) {
   var cpAll = function (a) { a = a.filter(function (x) { return x[1]; }); return a.length > 1 ? '<button type="button" class="cpb all" data-cp="' + esc(a.map(function (x) { return x[0] ? x[0] + ': ' + x[1] : x[1]; }).join('\n')) + '">' + CPI + '<span>نسخ الكل</span></button>' : ''; };
   var sec = function (t, items, cls, all) { items = items.filter(function (x) { return x[1]; }); if (!items.length) return '';
     return '<section class="rq-sec' + (cls ? ' ' + cls : '') + '"><h4>' + t + (all || '') + '</h4><div class="rq-g">' + items.map(function (x) { return '<div class="rq-f' + (x[2] ? ' wide' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b>' + (x[3] ? cp(x[3], x[0]) : '') + '</div>'; }).join('') + '</div></section>'; };
-  var SH = rqShared(r), TL = rqTch(r), tch = TL.map(function (t, i) { var c = crt[i + 1], sh = SH.some(function (x) { return x.n === t.n; }); return '<li><b>' + esc(t.n) + '</b>' + (sh ? '<em class="tsh">مرشح في طلب آخر</em>' : '') + (t.p ? '<span dir="ltr">' + esc(t.p) + '</span>' : '') + cp(t.n + (t.p ? '\n' + t.p : ''), 'اسم المعلم وجواله') + '<span class="rkl"><span data-rki="' + i + '"></span>' + (c ? (c === '-' ? '<em class="tcm">تعذّر حفظ الشهادة</em>' : '<a class="rq-doc tcl" href="' + esc(c) + '" target="_blank" rel="noopener">شهادة ركائز ↗</a>') : '') + '</span></li>'; }).join('');
+  var SH = rqShared(r), TL = rqTch(r), tch = TL.map(function (t, i) { var c = crt[i + 1], sh = SH.some(function (x) { return x.n === t.n; }); return '<li><b>' + esc(t.n) + '</b>' + cp(t.n, 'اسم المعلم') + (sh ? '<em class="tsh">مرشح في طلب آخر</em>' : '') + (t.p ? '<span dir="ltr">' + esc(t.p) + '</span>' + cp(t.p, 'رقم الجوال') : '') + '<span class="rkl"><span data-rki="' + i + '"></span>' + (c ? (c === '-' ? '<em class="tcm">تعذّر حفظ الشهادة</em>' : '<a class="rq-doc tcl" href="' + esc(c) + '" target="_blank" rel="noopener">شهادة ركائز ↗</a>') : '') + '</span></li>'; }).join('');
   var rest = Object.keys(X).filter(function (k) { return X[k]; }).map(function (k) { return [esc(k), lk(X[k], 'عرض المرفق'), String(X[k]).length > 40]; });
   var dl = '<div class="rq-sum"><span>رقم الطلب <b dir="ltr">' + esc(r.Ref) + '</b></span><span>' + esc(r.Time || '') + '</span><span>' + (r.Track === 'new' ? 'أول مشاركة' : 'مشاركة سابقة') + '</span></div>' + rqHBox(r) +
     '<div class="rq-cols">' +
