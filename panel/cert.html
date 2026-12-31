@@ -858,7 +858,7 @@ $('#pvX').onclick = function () { $('#pv').classList.remove('on'); };
 /* ملف PDF: صفحة A4 بالعرض بضعف المقاس، بنفس دالة الرسم */
 function tplReady(tpl) { return Promise.all([fontsReady(tpl), imgReady(tpl.background && tpl.background.src)].concat((tpl.texts || []).filter(function (t) { return t.type === 'img'; }).map(function (t) { return imgReady(t.src); }))); }
 function certPdf(tpl, row) {
-  return (window.jspdf ? Promise.resolve() : loadScript('../../ikhtibar/vendor/jspdf.umd.min.js')).then(function () { return tplReady(tpl); }).then(function () {
+  return (window.jspdf ? Promise.resolve() : loadScript('vendor/jspdf.umd.min.js')).then(function () { return tplReady(tpl); }).then(function () {
     var c = document.createElement('canvas'); drawCert(c, tpl, row, EXP, { known: known });
     var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape', compress: true });
     pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 297, 210, undefined, 'FAST'); return pdf;
@@ -1008,7 +1008,7 @@ function sendCert() {
       var typed = {}; Object.keys(c.data).forEach(function (k) { if (c.data[k]) typed[k] = c.data[k]; });
       var data = Object.assign({}, j.row, typed, pubExtra(c.extra), { 'رقم الاعتماد': j.num });
       S.drafts = S.drafts.filter(function (x) { return x.id !== c.id; });
-      return mailCert(j.num, data, rk).then(function (m) { S.regs = (S.regs || []).filter(function (x) { return x.key !== rk; }); F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); $('#iss').scrollTop = 0; toast('أُرسلت الشهادة بنجاح'); },
+      return mailCert(j.num, data, rk).then(function (m) { S.regs = (S.regs || []).filter(function (x) { return x.key !== rk; }); F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; if (m.saved === false) setTimeout(function () { toast('أُرسلت الشهادة، لكن لم تُحفظ نسختها في مجلد الشهادات', true); }, 3000); F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); $('#iss').scrollTop = 0; toast('أُرسلت الشهادة بنجاح'); },
         function (e) { F.cur = null; renderIssue(); retryBox(j.num, data, e, rk); });
     }).catch(function (e) { b.disabled = false; b.textContent = 'إرسال الشهادة'; throw e; });
   }, false, 'تأكيد الإرسال');
@@ -1030,9 +1030,9 @@ function refreshNums() { api('certGet2').then(function (j) { S.nums = j.nums || 
 var RG = { tab: '', no: '', q: '', err: '' };
 /* مواعيد الدفعات المعلنة في صفحة ركائز */
 var COH = { '35': ['1448/07/18', '1448/07/21'], '36': ['1448/08/02', '1448/08/05'], '37': ['1448/08/09', '1448/08/12'] };
-/* يُعرض في الشريط من سجّل من هذا التاريخ فصاعداً (بداية يوم 24 ديسمبر 2026 بتوقيت الرياض) */
-var RG_FROM = '2026-12-23T21:00:00.000Z';
-function regShown(r) { return r.at >= RG_FROM; }
+/* يُعرض في الشريط كل مسجلي ركائز 35 وما بعدها، ومن سجّل بلا رقم دورة من 24 ديسمبر 2026 فصاعداً */
+var RG_NO = 35, RG_FROM = '2026-12-23T21:00:00.000Z';
+function regShown(r) { return r.no ? +r.no >= RG_NO : r.at >= RG_FROM; }
 function regKey(d) { return (d && d.extra && d.extra.__reg) || ''; }
 function pubExtra(x) { var o = {}; Object.keys(x || {}).forEach(function (k) { if (k.slice(0, 2) !== '__') o[k] = x[k]; }); return o; }
 function regState(r) { return !r.grade ? 'new' : /عاد/.test(r.grade) ? 'redo' : 'ready'; }
@@ -1077,10 +1077,22 @@ function renderRegs() {
     var q = RG.q.trim().toLowerCase(), M = L[RG.tab].filter(function (r) { return (!RG.no || r.no === RG.no) && (!q || (r.name + ' ' + r.phone + ' ' + r.email).toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     $('#rgL').innerHTML = M.map(function (r) {
       var st = regState(r), dr = (S.drafts || []).some(function (x) { return regKey(x) === r.key; }), nw = r.at && Date.now() - new Date(r.at) < 864e5;
-      return '<div class="rg-r"><div class="i"><b>' + esc(r.name) + '</b><div>' + (nw ? '<span class="pill o">جديد</span>' : '') + '<span class="pill t">ركائز ' + esc(r.no || '—') + '</span>' + (st === 'ready' ? '<span class="pill g">' + esc(r.grade) + '</span>' : st === 'redo' ? '<span class="pill r">إعادة</span>' : '') + (r.fee ? '<span class="pill g">' + (r.fee === 'paid' ? 'سدّد الرسوم' : 'معفى من الرسوم') + '</span>' : '<span class="pill a">بانتظار السداد</span>') + (dr ? '<span class="pill t">له مسودة</span>' : '') + (r.at ? '<span class="muted">' + esc(new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).replace(/-/g, '/')) + '</span>' : '') + '</div></div><button type="button" class="btn ' + (st === 'ready' ? 'terra' : 'ghost') + ' sm" data-rk="' + esc(r.key) + '">إكمال اعتماد الشهادة</button></div>';
+      return '<div class="rg-r"><div class="i"><b>' + esc(r.name) + '</b><div>' + (nw ? '<span class="pill o">جديد</span>' : '') + '<span class="pill t">ركائز ' + esc(r.no || '—') + '</span>' + (st === 'ready' ? '<span class="pill g">' + esc(r.grade) + '</span>' : st === 'redo' ? '<span class="pill r">إعادة</span>' : '') + (r.fee ? '<span class="pill g">' + (r.fee === 'paid' ? 'سدّد الرسوم' : 'معفى من الرسوم') + '</span>' : '<span class="pill a">بانتظار السداد</span>') + (dr ? '<span class="pill t">له مسودة</span>' : '') + (r.at ? '<span class="muted">' + esc(new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).replace(/-/g, '/')) + '</span>' : '') + '</div></div><button type="button" class="btn ' + (st === 'ready' ? 'terra' : 'ghost') + ' sm" data-rk="' + esc(r.key) + '">إكمال اعتماد الشهادة</button><button type="button" class="btn ghost sm" data-rd="' + esc(r.key) + '"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>تم إنشاء شهادة له</button></div>';
     }).join('') || '<p class="muted" style="margin:0">لا نتائج.</p>';
     $$('[data-rk]', el).forEach(function (b) { b.onclick = function () { var dr = (S.drafts || []).find(function (x) { return regKey(x) === b.dataset.rk; }); openForm(dr ? clone(dr) : regForm(S.regs.find(function (x) { return x.key === b.dataset.rk; }))); }; });
+    $$('[data-rd]', el).forEach(function (b) { b.onclick = function () { regDone(S.regs.find(function (x) { return x.key === b.dataset.rd; })); }; });
   }
+}
+/* من صدرت شهادته خارج هذه الصفحة: تُكتب «نعم» في خانة «استلم الشهادة ؟» بجدول التسجيل فيختفي من القائمة عند جميع المشرفين */
+function regDone(r) {
+  if (!r) return;
+  modal('تم إنشاء شهادة له', '<p style="line-height:1.8">هل صدرت شهادة <b>' + esc(r.name) + '</b> في ركائز ' + esc(r.no || '—') + '؟<br>سيختفي اسمه من القائمة عند جميع المشرفين، ولن تُرسل له شهادة من هنا.</p>', function () {
+    return api('certDone', { key: r.key }).then(function () {
+      S.regs = (S.regs || []).filter(function (x) { return x.key !== r.key; });
+      var l = $('#rgL'), top = l ? l.scrollTop : 0; renderRegs(); if ($('#rgL')) $('#rgL').scrollTop = top;
+      toast('أُخفي من القائمة: ' + r.name);
+    });
+  }, false, 'نعم، صدرت شهادته');
 }
 /* يُحدَّث تلقائياً كل 45 ثانية دون المساس بالاستمارة المفتوحة */
 var rgBusy = false;

@@ -1602,12 +1602,12 @@ VIEWS.eval = function (v) {
 };
 
 /* ============ أدوات التقارير والتوقيع ============ */
-var LOGO = '../../taqyeem/assets/logo.png';
+var LOGO = 'vendor/logo.png';
 function hijri(d) { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date()); } catch (e) { return ''; } }
 function greg(d) { try { return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }).format(d || new Date()); } catch (e) { return ''; } }
 function dOf(s) { return s ? new Date(s + 'T12:00:00') : new Date(); }
 function loadJs(src) { return new Promise(function (ok, no) { if (document.querySelector('script[src="' + src + '"]')) return ok(); var t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = function () { no(new Error('تعذّر تحميل أداة PDF')); }; document.head.appendChild(t); }); }
-function pdfLibs() { return (window.html2canvas ? Promise.resolve() : loadJs('../../ikhtibar/vendor/html2canvas.min.js')).then(function () { return window.jspdf ? 0 : loadJs('../../ikhtibar/vendor/jspdf.umd.min.js'); }); }
+function pdfLibs() { return (window.html2canvas ? Promise.resolve() : loadJs('vendor/html2canvas.min.js')).then(function () { return window.jspdf ? 0 : loadJs('vendor/jspdf.umd.min.js'); }); }
 /* يحوّل عنصر التقرير إلى PDF بحجم A4 مع تقسيم الصفحات عند حدود الصفوف */
 function makePdf(html, into) {
   return pdfLibs().then(function () {
