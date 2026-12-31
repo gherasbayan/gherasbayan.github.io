@@ -258,6 +258,8 @@ tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}
 .rgd{margin:0 0 .8rem}.rgd summary{cursor:pointer;font-weight:700;color:var(--navy)}.rgd ol{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.9rem}.rgd li{display:flex;gap:.8rem;align-items:flex-start}.rgd li>i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--teal-soft);display:grid;place-items:center}.rgd svg,.rgw svg{width:21px;height:21px;flex:none;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rgd li b{color:var(--navy)}.rgd li p{margin:.1rem 0 0;font-size:.92rem;line-height:1.85;color:var(--ink)}
 .rgw{display:flex;gap:.7rem;align-items:flex-start;background:var(--terra-soft);border-radius:14px;padding:.8rem 1rem;margin:0 0 1rem;font-size:.92rem;line-height:1.8}.rgw svg{stroke:var(--terra);margin-top:.2rem}.rgw p{margin:.2rem 0 0;color:var(--ink)}.rgw b{color:var(--navy)}.rgw.ok{background:var(--teal-soft)}.rgw.ok svg{stroke:var(--teal)}
 html[data-theme="dark"] .rgd summary,html[data-theme="dark"] .rgd li b,html[data-theme="dark"] .rgw b{color:#fff}
+.abw{display:inline-block;white-space:nowrap;font-size:.8rem;font-weight:700;text-decoration:none;color:#fff;background:#1F7A4D;border-radius:999px;padding:.32rem .8rem}.abw.on{background:var(--green-soft);color:var(--green)}
+@media (max-width:480px){.arow:has(.abw){flex-wrap:wrap}.arow:has(.abw) .n{flex-basis:100%}}
 .rkn{display:flex;align-items:center;gap:.6rem;background:var(--teal-soft);color:var(--navy);border-radius:12px;padding:.65rem .9rem;margin:0 0 1rem;font-size:.92rem;font-weight:700}.rkn svg,.rkcard svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rkcard{border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin:.2rem 0 1rem;background:var(--bg)}.rkcard h4{margin:0 0 .5rem;color:var(--navy);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.rkcard>div{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .55rem;padding:.38rem 0;border-top:1px solid var(--line);font-size:.92rem}.rkcard>div>span{color:var(--muted)}.rkcard>div>b{margin-inline-start:auto;word-break:break-word}.rkw{color:var(--brick)!important}.rkcard p{margin:.4rem 0 0;font-size:.88rem}.rkh{margin:.2rem 0 .6rem;color:var(--navy)}.rkl{font-size:.78rem;color:var(--muted);margin-top:.15rem}.rkl.w{color:var(--brick)}
 html[data-theme="dark"] .rkn,html[data-theme="dark"] .rkcard h4,html[data-theme="dark"] .rkh{color:#fff}
@@ -1870,8 +1872,18 @@ VIEWS.att = function (v) {
   function paint(sid) {
     var sel = $('select[data-s="' + sid + '"]', v), m = marks[sid], lv = $('[data-lv="' + sid + '"]', v);
     sel.value = m ? m.s : ''; sel.className = 'st' + (m ? ' c-' + (ACLS[m.s] || '') : '');
-    lv.innerHTML = m && m.s === 'انصرف' ? '<button type="button" class="pill ' + (ATT_ONLY ? 'n' : m.lesson === 'أتقن' ? 'g' : 'a') + '" data-ed="' + sid + '" title="تعديل بيانات الانصراف">' + esc([m.lesson, m.time].filter(Boolean).join(' · ') || 'التفاصيل') + '</button>' : '';
+    lv.innerHTML = m && m.s === 'انصرف' ? '<button type="button" class="pill ' + (ATT_ONLY ? 'n' : m.lesson === 'أتقن' ? 'g' : 'a') + '" data-ed="' + sid + '" title="تعديل بيانات الانصراف">' + esc([m.lesson, m.time].filter(Boolean).join(' · ') || 'التفاصيل') + '</button>' : m && m.s === 'غائب' ? absBtn(sid) : '';
+    var ab = $('[data-ab]', lv); if (ab) ab.onclick = function () { store('bp_abs', date + '|' + (absSent().concat([sid]).join(','))); setTimeout(function () { paint(sid); }, 300); };
     var ed = $('[data-ed]', lv); if (ed) ed.onclick = function () { leave(sid, m); };
+  }
+  /* إشعار ولي الأمر بالغياب بدون عذر: يفتح محادثة واتساب برسالة جاهزة */
+  function absSent() { var p = String(store('bp_abs') || '').split('|'); return p[0] === date && p[1] ? p[1].split(',') : []; }
+  function absBtn(sid) {
+    var s = (S.d.students || []).find(function (x) { return x.StudentID === sid; }) || {}, ph = waPhone(s.GuardianPhone), h = H(hid);
+    if (!ph) return '<span class="pill n">بلا جوال ولي أمر</span>';
+    var day = new Date(dUTC(date)).toLocaleDateString('ar-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }), done = absSent().indexOf(sid) > -1;
+    var t = 'السلام عليكم ورحمة الله وبركاته\nنفيدكم بغياب ' + s.Name + ' عن «' + h.Name + '» ' + (date === today() ? 'اليوم ' : 'يوم ') + day + '، ونأمل أن يكون المانع خيراً.\n\n' + S.me.Name + (E(h.EntityID).Name ? '\n' + E(h.EntityID).Name : '');
+    return '<a class="abw' + (done ? ' on' : '') + '" data-ab target="_blank" rel="noopener" href="https://wa.me/' + ph + '?text=' + encodeURIComponent(t) + '" aria-label="إشعار ولي أمر ' + esc(s.Name) + ' بالغياب عبر واتساب">' + (done ? 'فُتحت الرسالة ✓' : 'إشعار ولي الأمر') + '</a>';
   }
   function leave(sid, prev) {
     var s = (S.d.students || []).find(function (x) { return x.StudentID === sid; }) || {}, m = prev && prev.s === 'انصرف' ? prev : {}, saved = false;
