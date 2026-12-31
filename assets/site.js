@@ -490,9 +490,10 @@
         if (el.type === 'radio') ok = !el.required || !!$(`[name="${el.name}"]:checked`, qf);
         else if (el.required && !el.value.trim()) ok = false;
         else if (el.value && el.hasAttribute('data-phone')) ok = phoneOk(el.value);
+        else if (el.type === 'email') ok = el.validity.valid && /\.[^.@\s]+$/.test(el.value.trim());
         if (!ok) { (el.type === 'radio' ? el.closest('.seg') : el).classList.add('bad'); bad = bad || el; }
       });
-      if (bad) { qerr.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — الصيغة الصحيحة 05xxxxxxxx' : 'يرجى تعبئة الحقول المطلوبة المعلّمة'; qerr.hidden = false; bad.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (bad) { qerr.textContent = bad.hasAttribute('data-phone') ? 'رقم الجوال غير صحيح — الصيغة الصحيحة 05xxxxxxxx' : bad.type === 'email' && bad.value ? 'البريد الإلكتروني غير صحيح' : 'يرجى تعبئة الحقول المطلوبة المعلّمة'; qerr.hidden = false; bad.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); return; }
       qerr.hidden = true;
       if (qf.elements._hp.value) return;
       const ep = qf.dataset.endpoint;

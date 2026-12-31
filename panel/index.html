@@ -254,6 +254,9 @@ tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}
 .mbox .btn.danger{background:#BA4B3E!important;border-color:#BA4B3E!important;color:#fff!important}
 .utbl .srt{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;display:inline-flex;gap:.3rem;align-items:center}.utbl .srt i{font-style:normal;font-size:.7rem;opacity:.45}.utbl .srt.on{color:var(--terra)}.utbl .srt.on i{opacity:1}
 .tbl tr.urow{cursor:pointer}.tbl tr.urow:hover td{background:rgba(10,164,173,.07)}.tbl tr.urow:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.rkn{display:flex;align-items:center;gap:.6rem;background:var(--teal-soft);color:var(--navy);border-radius:12px;padding:.65rem .9rem;margin:0 0 1rem;font-size:.92rem;font-weight:700}.rkn svg,.rkcard svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rkcard{border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin:.2rem 0 1rem;background:var(--bg)}.rkcard h4{margin:0 0 .5rem;color:var(--navy);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.rkcard>div{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .55rem;padding:.38rem 0;border-top:1px solid var(--line);font-size:.92rem}.rkcard>div>span{color:var(--muted)}.rkcard>div>b{margin-inline-start:auto;word-break:break-word}.rkw{color:var(--brick)!important}.rkcard p{margin:.4rem 0 0;font-size:.88rem}.rkh{margin:.2rem 0 .6rem;color:var(--navy)}.rkl{font-size:.78rem;color:var(--muted);margin-top:.15rem}.rkl.w{color:var(--brick)}
+html[data-theme="dark"] .rkn,html[data-theme="dark"] .rkcard h4,html[data-theme="dark"] .rkh{color:#fff}
 .usum{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:0 0 .8rem;padding:.75rem 1rem;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:.9rem}.usum b{color:var(--navy);font-size:.98rem}.usum>span{color:var(--muted)}.usum .sp{flex:1}
 .usum .usl{background:rgba(10,164,173,.1);color:var(--teal);border:1px solid rgba(10,164,173,.3);border-radius:999px;padding:.2rem .75rem;font:inherit;font-weight:700;cursor:pointer}.usum .usl:hover{background:var(--teal);color:#fff}
 html[data-theme="dark"] .usum b{color:#fff}
@@ -569,10 +572,10 @@ function btnBusy(b, t) {
   if (st) st.innerHTML = '<i class="bspin"></i>' + t; else { b.style.minWidth = b.offsetWidth + 'px'; b.innerHTML = '<i class="bspin"></i>' + t; }
   return function () { if (!b.isConnected) return; b.classList.remove('isbusy'); (st || b).innerHTML = h; b.style.minWidth = ''; b.disabled = d; };
 }
-var BUSY = { reqRow: 'جارٍ التحميل…', reqEdit: 'جارٍ الحفظ…', reqWa: 'جارٍ التسجيل…', saveUser: 'جارٍ الحفظ…', saveEntity: 'جارٍ الحفظ…', saveHalaqa: 'جارٍ الحفظ…', saveStudent: 'جارٍ الحفظ…', saveProfile: 'جارٍ الحفظ…', saveForm: 'جارٍ الحفظ…', saveCfg: 'جارٍ الحفظ…', saveAttend: 'جارٍ حفظ الحضور…', saveQuiz: 'جارٍ الحفظ…', saveSig: 'جارٍ الحفظ…', saveVisit: 'جارٍ الحفظ…', saveReport: 'جارٍ الحفظ…', setScore: 'جارٍ الحفظ…', setPerms: 'جارٍ الحفظ…',
+var BUSY = { reqRow: 'جارٍ التحميل…', reqEdit: 'جارٍ الحفظ…', reqWa: 'جارٍ التسجيل…', saveUser: 'جارٍ الحفظ…', addTeacher: 'جارٍ إضافة المعلم…', saveEntity: 'جارٍ الحفظ…', saveHalaqa: 'جارٍ الحفظ…', saveStudent: 'جارٍ الحفظ…', saveProfile: 'جارٍ الحفظ…', saveForm: 'جارٍ الحفظ…', saveCfg: 'جارٍ الحفظ…', saveAttend: 'جارٍ حفظ الحضور…', saveQuiz: 'جارٍ الحفظ…', saveSig: 'جارٍ الحفظ…', saveVisit: 'جارٍ الحفظ…', saveReport: 'جارٍ الحفظ…', setScore: 'جارٍ الحفظ…', setPerms: 'جارٍ الحفظ…',
   reqNote: 'جارٍ الحفظ…', reqStatus: 'جارٍ التحديث…', reqApprove: 'جارٍ الاعتماد…', reqDelete: 'جارٍ الحذف…', evReview: 'جارٍ الإرسال…', evDelete: 'جارٍ الحذف…', upload: 'جارٍ الرفع…', userStatus: 'جارٍ التحديث…', resetTrust: 'جارٍ الإلغاء…', logoutAll: 'جارٍ الخروج…', folders: 'جارٍ التجهيز…', answer: 'جارٍ الإرسال…' };
 function busyTxt(a) { return BUSY[a] || (/^del/.test(a) ? 'جارٍ الحذف…' : /^save|^set/.test(a) ? 'جارٍ الحفظ…' : ''); }
-var RQW_HOLD = false, API_RD = /^(data|reqs|history|hoods|rkOrg|reqRk2|reqRow|rkMap|folders|fursan|rakaez|quizRes|login|emailStart|emailVerify|verify|resend)$/;
+var RQW_HOLD = false, API_RD = /^(data|reqs|history|hoods|rkOrg|reqRk2|reqRow|rkMap|rkTeacher|folders|fursan|rakaez|quizRes|login|emailStart|emailVerify|verify|resend)$/;
 function rqWait(on) {
   $$('.mwait,#rqw').forEach(function (x) { x.remove(); }); if (!on) return;
   var box = $('#modal .mbox'), d = document.createElement('div');
@@ -1465,11 +1468,12 @@ function rqNote(r) {
 }
 
 function rqApprove(r) {
+  var askM = !r.Email && rqWaNum(r.Phone) ? '<a class="btn ghost sm" style="margin:-.2rem 0 .9rem" target="_blank" rel="noopener" href="https://wa.me/' + rqWaNum(r.Phone) + '?text=' + encodeURIComponent('السلام عليكم ورحمة الله وبركاته\nحياكم الله\nنأمل تزويدنا بالبريد الإلكتروني لمشرف «' + r.Entity + '»، لإرسال رابط الدخول إلى بوابة بيان.\n\nإدارة برنامج بيان') + '">طلب البريد عبر واتساب</a>' : '';
   var kind = KINDS.indexOf(r.Kind) > -1 ? r.Kind : '';
-  var f = modal('اعتماد «' + r.Entity + '»', '<p class="muted" style="margin:-.4rem 0 .9rem">تُنشأ الجهة في اللوحة، ويُضاف حساب مشرفها، فيدخل ببريده ويضيف معلميه المجتازين لركائز وحلقاته وطلابه.</p><h4 style="margin:0 0 .5rem;color:var(--navy)">الجهة</h4><div class="fgrid">' +
+  var f = modal('اعتماد «' + r.Entity + '»', '<p class="muted" style="margin:-.4rem 0 .9rem">تُنشأ الجهة في اللوحة، ويُضاف حساب مشرفها، فيدخل ببريده ويضيف معلميه المعتمدين في ركائز وحلقاتهم.</p><h4 style="margin:0 0 .5rem;color:var(--navy)">الجهة</h4><div class="fgrid">' +
     field('eName', 'اسم الجهة', 'text', r.Entity, { req: 1, full: 1 }) + field('eKind', 'النوع', 'select', '', { options: opts(KINDS, kind, null, null, 'اختر…') }) + field('eAssoc', 'الجمعية', 'text', r.Assoc) + field('eCity', 'المدينة', 'text', r.City || 'الرياض') + field('eHood', 'الحي', 'text', r.Hood) +
     '</div><h4 style="margin:.4rem 0 .5rem;color:var(--navy)">مشرف الجهة</h4><div class="fgrid">' + field('sName', 'الاسم', 'text', r.Contact, { req: 1, full: 1 }) + field('sEmail', 'البريد (للدخول)', 'email', r.Email, { req: 1, dir: 'ltr' }) + field('sPhone', 'الجوال', 'tel', r.Phone, { dir: 'ltr' }) +
-    '</div><label class="chk" style="justify-content:flex-start"><input type="checkbox" name="welcome" checked> إرسال رسالة ترحيب بالبريد للمشرف فيها رابط الدخول</label>',
+    '</div>' + askM + '<label class="chk" style="justify-content:flex-start"><input type="checkbox" name="welcome" checked> إرسال رسالة ترحيب بالبريد للمشرف فيها رابط الدخول</label>',
     function (f) {
       var o = formObj(f);
       return api('reqApprove', { ref: r.Ref, welcome: $('[name=welcome]', f).checked, entity: { Name: o.eName, Kind: o.eKind, Assoc: o.eAssoc, City: o.eCity, Hood: o.eHood }, sup: { Name: o.sName, Email: o.sEmail, Phone: o.sPhone } })
@@ -1504,13 +1508,23 @@ VIEWS.hals = function (v) {
 /* ---- الإدارة: المستخدمون ---- */
 var US = { ef: '', sk: '', sd: 1 };
 /* حالة المعلمين في ركائز: a معتمد، x انتهى اعتماده، p مجتاز */
-var RK = { map: {}, at: 0 };
+var RK = { map: {}, days: {}, at: 0 };
+/* المدة المتبقية حتى تاريخ: بالأشهر والأيام */
+function leftTxt(days) {
+  var n = +days, a = new Date(dUTC(today())), b = new Date(+a + n * 864e5), m = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth(), t = function (k) { return Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + k, Math.min(a.getUTCDate(), new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + k + 1, 0)).getUTCDate())); };
+  if (t(m) > +b) m--;
+  var d = Math.round((+b - t(m)) / 864e5), y = Math.floor(m / 12), P = []; m = m % 12;
+  var w = function (n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n + ' ' + (n <= 10 ? few : many); };
+  if (y) P.push(w(y, 'سنة', 'سنتان', 'سنوات', 'سنة')); if (m) P.push(w(m, 'شهر', 'شهران', 'أشهر', 'شهراً')); if (d) P.push(w(d, 'يوم', 'يومان', 'أيام', 'يوماً'));
+  return P.join(' و') || 'أقل من يوم';
+}
+function rkLeft(u) { var n = u.Role === 'معلم' && RK.map[u.UserID] === 'a' ? RK.days[u.UserID] : null; return n == null || n <= 0 ? '' : '<div class="rkl' + (n <= 30 ? ' w' : '') + '">بقي على انتهاء الاعتماد: ' + leftTxt(n) + '</div>'; }
 function rkBadge(u) { var s = u.Role === 'معلم' && RK.map[u.UserID]; return s ? ' <span class="pill rkb ' + (s === 'x' ? 'a' : 'g') + '">' + (s === 'a' ? 'معتمد في ركائز' : s === 'x' ? 'انتهى اعتماد ركائز' : 'مجتاز لركائز') + '</span>' : ''; }
-function rkLoad(draw) { if (Date.now() - RK.at < 6e5) return; RK.at = Date.now(); api('rkMap').then(function (j) { RK.map = j.map || {}; draw(); }).catch(function () { RK.at = 0; }); }
+function rkLoad(draw) { if (Date.now() - RK.at < 6e5) return; RK.at = Date.now(); api('rkMap').then(function (j) { RK.map = j.map || {}; RK.days = j.days || {}; draw(); }).catch(function () { RK.at = 0; }); }
 VIEWS.users = function (v) {
   var SUP = S.me.role === 'sup';
-  v.innerHTML = '<div class="h"><h2>' + (SUP ? 'المعلمون والمشرفون — ' + esc(S.me.EntityName || '') : 'المستخدمون') + '</h2><div class="filters"><select id="rf"><option value="">كل الأدوار</option>' + (SUP ? '' : '<option value="إداري">إداري</option><option value="مشرف تعليمي">مشرف بيان</option>') + '<option value="مشرف">مشرف حلقة/فصل</option><option value="معلم">معلم حلقة/فصل</option></select>' + (SUP ? '' : '<select id="ef"><option value="">كل الجهات</option>' + S.d.entities.slice().sort(function (a, b) { return String(a.Name).localeCompare(String(b.Name), 'ar'); }).map(function (e) { return '<option value="' + esc(e.EntityID) + '"' + (US.ef === e.EntityID ? ' selected' : '') + '>' + esc(e.Name) + '</option>'; }).join('') + '</select>') + '<select id="sf"><option value="">كل الحالات</option><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select><input class="search" type="text" placeholder="بحث…" id="q"></div><span class="sp"></span><button class="btn terra" id="add">+ ' + (SUP ? 'إضافة معلم أو مشرف' : 'مستخدم جديد') + '</button></div><div class="usum" id="usum" hidden></div><div class="card" id="list"></div>' +
-    '<p class="muted" style="font-size:.85rem">' + (SUP ? 'يُضاف المعلمون المجتازون لركائز فقط. كل من تضيفه يُربط بجهتك تلقائياً، ويدخل ببريده ورمز يصله على البريد. أسند المعلم إلى حلقة من تبويب «الحلقات».' : 'يدخل كل مستخدم ببريده ورمز يصله على البريد. «الصلاحيات» تفعّل له استمارات ونوافذ رفع محددة. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.') + '</p>';
+  v.innerHTML = '<div class="h"><h2>' + (SUP ? 'المعلمون والمشرفون — ' + esc(S.me.EntityName || '') : 'المستخدمون') + '</h2><div class="filters"><select id="rf"><option value="">كل الأدوار</option>' + (SUP ? '' : '<option value="إداري">إداري</option><option value="مشرف تعليمي">مشرف بيان</option>') + '<option value="مشرف">مشرف حلقة/فصل</option><option value="معلم">معلم حلقة/فصل</option></select>' + (SUP ? '' : '<select id="ef"><option value="">كل الجهات</option>' + S.d.entities.slice().sort(function (a, b) { return String(a.Name).localeCompare(String(b.Name), 'ar'); }).map(function (e) { return '<option value="' + esc(e.EntityID) + '"' + (US.ef === e.EntityID ? ' selected' : '') + '>' + esc(e.Name) + '</option>'; }).join('') + '</select>') + '<select id="sf"><option value="">كل الحالات</option><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select><input class="search" type="text" placeholder="بحث…" id="q"></div><span class="sp"></span>' + (SUP ? '<button class="btn ghost" id="add">+ مشرف</button><button class="btn terra" id="addT">+ إضافة معلم</button>' : '<button class="btn terra" id="add">+ مستخدم جديد</button>') + '</div><div class="usum" id="usum" hidden></div><div class="card" id="list"></div>' +
+    '<p class="muted" style="font-size:.85rem">' + (SUP ? 'يُضاف المعلم برقم اعتماد ركائز ساري، ويصله بريد فيه رابط الدخول. الدخول بالبريد ورمز يصل إليه.' : 'يدخل كل مستخدم ببريده ورمز يصله على البريد. «الصلاحيات» تفعّل له استمارات ونوافذ رفع محددة. «إلغاء الأجهزة الموثوقة» يطلب الرمز من جديد على كل أجهزته.') + '</p>';
   function draw() {
     var q = $('#q').value.trim(), rf = $('#rf').value, ef = $('#ef') ? $('#ef').value : '', sf = $('#sf').value; US.ef = ef;
     var L = S.d.users.filter(function (u) { return u.Role !== 'مدير' && !/^bayan@gheras\.sa$/i.test(u.Email || '') && (!rf || u.Role === rf) && (!ef || u.EntityID === ef) && (!sf || (u.Status === 'موقوف' ? 'موقوف' : 'نشط') === sf) && (!q || (u.Name + (u.Email || '') + (u.Phone || '')).indexOf(q) > -1); });
@@ -1525,7 +1539,7 @@ VIEWS.users = function (v) {
     $('#list').innerHTML = '<div class="scroll"><table class="tbl utbl"><thead><tr>' + th('name', 'الاسم') + th('role', 'الدور') + (SUP ? '' : th('ent', 'الجهة')) + '<th>البريد</th><th>الجوال</th>' + th('st', 'الحالة') + '</tr></thead><tbody>' +
       L.map(function (u) {
         var self = u.UserID === S.me.UserID, mine = true;
-        return '<tr class="urow" data-e="' + esc(u.UserID) + '" tabindex="0"><td><b>' + esc(u.Name) + '</b>' + rkBadge(u) + '</td><td><span class="pill ' + (u.Role === 'مدير' || u.Role === 'إداري' ? 'n' : u.Role === 'مشرف' ? 'r' : u.Role === 'مشرف تعليمي' ? 'a' : '') + '">' + esc(roleL(u.Role)) + '</span></td>' + (SUP ? '' : '<td>' + esc(E(u.EntityID).Name || (u.Role === 'مدير' ? '' : '—')) + '</td>') + '<td dir="ltr" style="text-align:end">' + esc(u.Email) + '</td><td dir="ltr" style="text-align:end">' + esc(u.Phone) + '</td><td>' + (u.Status === 'موقوف' ? '<span class="pill b">موقوف</span>' : '<span class="pill g">نشط</span>') + '</td></tr>';
+        return '<tr class="urow" data-e="' + esc(u.UserID) + '" tabindex="0"><td><b>' + esc(u.Name) + '</b>' + rkBadge(u) + rkLeft(u) + '</td><td><span class="pill ' + (u.Role === 'مدير' || u.Role === 'إداري' ? 'n' : u.Role === 'مشرف' ? 'r' : u.Role === 'مشرف تعليمي' ? 'a' : '') + '">' + esc(roleL(u.Role)) + '</span></td>' + (SUP ? '' : '<td>' + esc(E(u.EntityID).Name || (u.Role === 'مدير' ? '' : '—')) + '</td>') + '<td dir="ltr" style="text-align:end">' + esc(u.Email) + '</td><td dir="ltr" style="text-align:end">' + esc(u.Phone) + '</td><td>' + (u.Status === 'موقوف' ? '<span class="pill b">موقوف</span>' : '<span class="pill g">نشط</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(U(b.dataset.e)); }; b.onkeydown = function (e) { if (e.key === 'Enter') form(U(b.dataset.e)); }; });
     $$('[data-k]', v).forEach(function (b) { b.onclick = function () { if (US.sk === b.dataset.k) US.sd = -US.sd; else { US.sk = b.dataset.k; US.sd = 1; } draw(); }; });
@@ -1550,15 +1564,54 @@ VIEWS.users = function (v) {
   }
   function form(u) {
     u = u || {};
-    var mf = modal(u.UserID ? 'تعديل مستخدم' : 'مستخدم جديد', '<div class="fgrid">' + field('Name', 'الاسم', 'text', u.Name, { req: 1, full: 1 }) + field('Email', 'البريد الإلكتروني', 'email', u.Email, { req: 1, dir: 'ltr' }) + field('Phone', 'الجوال', 'tel', u.Phone, { dir: 'ltr' }) +
-      (u.Role === 'مدير' || /^bayan@gheras\.sa$/i.test(u.Email || '') ? '<input type="hidden" name="Role" value="مدير">' : field('Role', 'الدور', 'select', '', { req: 1, options: opts(SUP ? ['مشرف', 'معلم'] : ['إداري', 'مشرف تعليمي', 'مشرف', 'معلم'], u.Role || 'معلم', null, roleL) })) +
+    var mf = modal(u.UserID ? 'تعديل مستخدم' : SUP ? 'مشرف جديد' : 'مستخدم جديد', '<div class="fgrid">' + field('Name', 'الاسم', 'text', u.Name, { req: 1, full: 1 }) + field('Email', 'البريد الإلكتروني', 'email', u.Email, { req: 1, dir: 'ltr' }) + field('Phone', 'الجوال', 'tel', u.Phone, { dir: 'ltr' }) +
+      (u.Role === 'مدير' || /^bayan@gheras\.sa$/i.test(u.Email || '') ? '<input type="hidden" name="Role" value="مدير">' : field('Role', 'الدور', 'select', '', { req: 1, options: opts(SUP ? (u.UserID ? ['مشرف', 'معلم'] : ['مشرف']) : ['إداري', 'مشرف تعليمي', 'مشرف', 'معلم'], u.Role || (SUP ? 'مشرف' : 'معلم'), null, roleL) })) +
       (SUP || u.Role === 'مدير' ? '' : field('EntityID', 'اسم الجهة', 'select', '', { full: 1, options: opts(S.d.entities, u.EntityID, 'EntityID', function (e) { return e.Name; }, '— اختر الجهة —') + '<option value="__new">+ جهة جديدة…</option>' }) + field('NewEntity', 'اسم الجهة الجديدة', 'text', '', { full: 1 })) + '</div>',
-      function (f) { var o = formObj(f); if (o.EntityID === '__new') o.EntityID = ''; else o.NewEntity = ''; if (!SUP && !noEntRole(o.Role) && !o.EntityID && !o.NewEntity) return Promise.reject(new Error('اسم الجهة مطلوب للمشرف والمعلم')); return api('saveUser', { row: Object.assign({ UserID: u.UserID || '' }, o) }).then(function (j) { RK.at = 0; toast(j.rk === 'x' ? 'تم الحفظ. انتهت مدة اعتماد المعلم في ركائز' : 'تم الحفظ', j.rk === 'x'); load(true); }, function (e) { if (/لا يوجد اجتياز لبرنامج ركائز/.test(e.message)) e.link = ['https://bayan-sketch.github.io/rakaez/#reg', 'التسجيل في ركائز']; else if (/وبقي تحديث بياناته/.test(e.message)) { e.note = 1; e.link = ['https://wa.me/966559550064?text=' + encodeURIComponent('السلام عليكم ورحمة الله وبركاته\nنأمل تحديث بيانات معلم مجتاز لبرنامج ركائز، لإضافته في لوحات بيان:\nالاسم: ' + o.Name + '\nالبريد: ' + o.Email + (o.Phone ? '\nالجوال: ' + o.Phone : '') + (S.me.EntityName ? '\nالجهة: ' + S.me.EntityName : '')), 'مراسلة إدارة ركائز']; } throw e; }); });
+      function (f) { var o = formObj(f); if (o.EntityID === '__new') o.EntityID = ''; else o.NewEntity = ''; if (!SUP && !noEntRole(o.Role) && !o.EntityID && !o.NewEntity) return Promise.reject(new Error('اسم الجهة مطلوب للمشرف والمعلم')); return api('saveUser', { row: Object.assign({ UserID: u.UserID || '' }, o) }).then(function (j) { RK.at = 0; toast(j.rk === 'x' ? 'تم الحفظ. انتهت مدة اعتماد المعلم في ركائز' : 'تم الحفظ', j.rk === 'x'); load(true); }); });
     acts(u, mf);
     if (!SUP && $('#modal [name=EntityID]')) { var es = $('#modal [name=EntityID]'), nf = $('#modal [name=NewEntity]').closest('.fld'), rs = $('#modal [name=Role]'); var sync = function () { nf.hidden = es.value !== '__new'; var noEnt = noEntRole(rs.value); es.closest('.fld').hidden = noEnt; if (noEnt) nf.hidden = true; }; es.onchange = sync; rs.onchange = sync; sync(); }
   }
-  $('#q').oninput = draw; if ($('#rf')) $('#rf').onchange = draw; if ($('#ef')) $('#ef').onchange = draw; $('#sf').onchange = draw; $('#add').onclick = function () { form(); }; draw(); rkLoad(function () { if (S.tab === 'users' && document.body.contains(v) && $('#sf')) draw(); });
+  $('#q').oninput = draw; if ($('#rf')) $('#rf').onchange = draw; if ($('#ef')) $('#ef').onchange = draw; $('#sf').onchange = draw; $('#add').onclick = function () { form(); }; if ($('#addT')) $('#addT').onclick = addTeacher; draw(); rkLoad(function () { if (S.tab === 'users' && document.body.contains(v) && $('#sf')) draw(); });
 };
+
+/* ---- المشرف: إضافة معلم برقم اعتماد ركائز ---- */
+function addTeacher() {
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var rec = null, free = S.d.halaqat.filter(function (h) { return !h.TeacherID; });
+  var f = modal('إضافة معلم', '<div class="rkn">' + SV('M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4') + '<span>يُضاف المعلمون أصحاب اعتماد ركائز الساري فقط.</span></div><div class="fgrid">' +
+    field('No', 'رقم الاعتماد', 'text', '', { req: 1, dir: 'ltr', attrs: ' placeholder="R-0000" autocomplete="off"' }) + field('Phone', 'جوال المعلم', 'tel', '', { req: 1, dir: 'ltr', attrs: ' placeholder="05xxxxxxxx" autocomplete="off"' }) +
+    '</div><button type="button" class="btn" id="rkq">عرض بيانات المعلم</button><div id="rkc"></div>',
+    function (f) {
+      if (!rec) return Promise.reject(new Error('رقم الاعتماد والجوال مطلوبان'));
+      var o = formObj(f), nw = !o.hal || o.hal === '__new';
+      return api('addTeacher', { no: o.No, phone: o.Phone, email: o.Email || '', hal: nw ? { Name: o.hName, Level: o.hLevel, Period: o.hPeriod, Days: o.hDays } : { id: o.hal } }).then(function (j) { RK.at = 0; toast(j.mail ? 'أُضيف المعلم وأُرسل إليه بريد الدخول' : 'أُضيف المعلم، وتعذّر إرسال البريد إليه', !j.mail); load(true); });
+    }, 'إضافة المعلم');
+  var sb = $('[type=submit]', f), er = $('.err', f), box = $('#rkc', f), q = $('#rkq', f), no = $('[name=No]', f), ph = $('[name=Phone]', f);
+  function reset() { rec = null; box.innerHTML = ''; sb.hidden = true; sb.disabled = true; q.hidden = false; er.hidden = true; }
+  function find() {
+    if (q.disabled) return; er.hidden = true;
+    if (!no.value.trim() || !ph.value.trim()) { er.textContent = 'رقم الاعتماد والجوال مطلوبان'; er.hidden = false; return; }
+    var k = no.value + '|' + ph.value, rs = btnBusy(q, 'جارٍ البحث في سجل ركائز…');
+    api('rkTeacher', { no: no.value, phone: ph.value }).then(function (j) { if (k === no.value + '|' + ph.value) show(j.rec); }).catch(function (e) {
+      er.textContent = e.message; var L = /غير مطابقين/.test(e.message) ? ['https://wa.me/966559550064?text=' + encodeURIComponent('السلام عليكم ورحمة الله وبركاته\nنأمل التحقق من بيانات معلم في سجل ركائز:\nرقم الاعتماد: ' + no.value + '\nالجوال: ' + ph.value + '\nالجهة: ' + (S.me.EntityName || '')), 'مراسلة إدارة ركائز'] : /تجديد/.test(e.message) ? ['https://bayan-sketch.github.io/rakaez/#reg', 'التسجيل في ركائز'] : null;
+      if (L) { var a = document.createElement('a'); a.href = L[0]; a.textContent = L[1]; a.target = '_blank'; a.rel = 'noopener'; a.className = 'errl'; er.appendChild(a); } er.hidden = false;
+    }).then(function () { rs(); q.disabled = false; });
+  }
+  function show(r) {
+    rec = r; var row = function (i, l, v) { return '<div>' + SV(i) + '<span>' + l + '</span><b>' + v + '</b></div>'; };
+    q.hidden = true; sb.hidden = false; sb.disabled = false;
+    box.innerHTML = '<div class="rkcard"><h4>' + esc(r.name) + '<span class="pill g">اعتماد نشط</span></h4>' +
+      (r.email ? row('M4 6h16v12H4zM4 7l8 6 8-6', 'البريد', '<bdi dir="ltr">' + esc(r.email) + '</bdi>') : '') +
+      row('M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'المتبقي من صلاحية الشهادة', '<span class="' + (r.days <= 30 ? 'rkw' : '') + '">' + leftTxt(r.days) + '</span>') + row('M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', 'تنتهي في', '<bdi dir="ltr">' + esc(r.end) + '</bdi>') +
+      (r.days <= 30 ? '<p class="rkw">يقترب موعد انتهاء الاعتماد، ويلزم تجديده.</p>' : '') + '</div>' +
+      (r.email ? '' : '<div class="fgrid">' + field('Email', 'بريد المعلم (للدخول)', 'email', '', { req: 1, full: 1, dir: 'ltr' }) + '</div>') +
+      '<h4 class="rkh">بيانات الحلقة</h4><div class="fgrid">' + (free.length ? field('hal', 'الحلقة', 'select', '', { full: 1, options: opts(free, '', 'HalaqaID', function (h) { return h.Name + ' (بلا معلم)'; }) + '<option value="__new">+ حلقة جديدة</option>' }) : '') +
+      field('hName', 'اسم الحلقة', 'text', '', { req: 1, full: 1 }) + field('hLevel', 'المستوى', 'select', '', { req: 1, full: 1, options: opts(LEVELS, '', null, null, 'اختر…') }) + field('hPeriod', 'الفترة', 'select', '', { req: 1, options: opts(PERIODS, '', null, null, 'اختر…') }) + field('hDays', 'أيام الحلقة', 'select', '', { req: 1, options: opts(['4 أيام', '5 أيام'], '', null, null, 'اختر…') }) + '</div>';
+    var hs = $('[name=hal]', box); if (hs) { var sync = function () { ['hName', 'hLevel', 'hPeriod', 'hDays'].forEach(function (k) { var i = $('[name=' + k + ']', box), on = hs.value === '__new'; i.required = on; i.closest('.fld').hidden = !on; }); }; hs.onchange = sync; sync(); }
+  }
+  q.onclick = find; [no, ph].forEach(function (i) { i.addEventListener('input', reset); i.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !rec) { e.preventDefault(); find(); } }); });
+  reset();
+}
 
 /* ---- الطلاب (الإدارة والمعلم) ---- */
 function halPicker(id, val) {
