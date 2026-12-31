@@ -254,6 +254,10 @@ tr.dg0{--dc:#C0563F}tr.dg1{--dc:#2E7DB5}tr.dg2{--dc:#8A5BC4}tr.dg3{--dc:#2F9E6E}
 .mbox .btn.danger{background:#BA4B3E!important;border-color:#BA4B3E!important;color:#fff!important}
 .utbl .srt{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;display:inline-flex;gap:.3rem;align-items:center}.utbl .srt i{font-style:normal;font-size:.7rem;opacity:.45}.utbl .srt.on{color:var(--terra)}.utbl .srt.on i{opacity:1}
 .tbl tr.urow{cursor:pointer}.tbl tr.urow:hover td{background:rgba(10,164,173,.07)}.tbl tr.urow:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.fwhy{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+.rgd{margin:0 0 .8rem}.rgd summary{cursor:pointer;font-weight:700;color:var(--navy)}.rgd ol{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.9rem}.rgd li{display:flex;gap:.8rem;align-items:flex-start}.rgd li>i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--teal-soft);display:grid;place-items:center}.rgd svg,.rgw svg{width:21px;height:21px;flex:none;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rgd li b{color:var(--navy)}.rgd li p{margin:.1rem 0 0;font-size:.92rem;line-height:1.85;color:var(--ink)}
+.rgw{display:flex;gap:.7rem;align-items:flex-start;background:var(--terra-soft);border-radius:14px;padding:.8rem 1rem;margin:0 0 1rem;font-size:.92rem;line-height:1.8}.rgw svg{stroke:var(--terra);margin-top:.2rem}.rgw p{margin:.2rem 0 0;color:var(--ink)}.rgw b{color:var(--navy)}.rgw.ok{background:var(--teal-soft)}.rgw.ok svg{stroke:var(--teal)}
+html[data-theme="dark"] .rgd summary,html[data-theme="dark"] .rgd li b,html[data-theme="dark"] .rgw b{color:#fff}
 .rkn{display:flex;align-items:center;gap:.6rem;background:var(--teal-soft);color:var(--navy);border-radius:12px;padding:.65rem .9rem;margin:0 0 1rem;font-size:.92rem;font-weight:700}.rkn svg,.rkcard svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rkcard{border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin:.2rem 0 1rem;background:var(--bg)}.rkcard h4{margin:0 0 .5rem;color:var(--navy);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.rkcard>div{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .55rem;padding:.38rem 0;border-top:1px solid var(--line);font-size:.92rem}.rkcard>div>span{color:var(--muted)}.rkcard>div>b{margin-inline-start:auto;word-break:break-word}.rkw{color:var(--brick)!important}.rkcard p{margin:.4rem 0 0;font-size:.88rem}.rkh{margin:.2rem 0 .6rem;color:var(--navy)}.rkl{font-size:.78rem;color:var(--muted);margin-top:.15rem}.rkl.w{color:var(--brick)}
 html[data-theme="dark"] .rkn,html[data-theme="dark"] .rkcard h4,html[data-theme="dark"] .rkh{color:#fff}
@@ -1632,8 +1636,10 @@ VIEWS.studs = function (v) {
     s = s || {};
     modal(s.StudentID ? 'تعديل طالب' : 'طالب جديد', '<div class="fgrid">' + field('Name', 'اسم الطالب', 'text', s.Name, { req: 1, full: 1 }) + field('Age', 'العمر', 'number', s.Age, { attrs: ' min="3" max="15"' }) +
       field('Status', 'الحالة', 'select', '', { options: opts(['منتظم', 'منسحب'], s.Status || 'منتظم') }) +
-      field('GuardianPhone', 'جوال ولي الأمر', 'tel', s.GuardianPhone, { dir: 'ltr' }) + field('Note', 'ملاحظة المعلم', 'textarea', s.Note, { full: 1, rows: 2 }) + '</div>',
-      function (f) { return save('saveStudent', Object.assign({ StudentID: s.StudentID || '', HalaqaID: hid, Stage: lvlName(H(hid).Level) || s.Stage || '', Lesson: s.Lesson || '', Guardian: s.Guardian || '' }, formObj(f))); });
+      field('GuardianPhone', 'جوال ولي الأمر <em>*</em><small class="fwhy">لإرسال التقرير الشهري للطالب إلى ولي أمره عبر واتساب</small>', 'tel', s.GuardianPhone, { full: 1, dir: 'ltr', attrs: ' placeholder="05xxxxxxxx" inputmode="tel"' }) + field('Note', 'ملاحظة المعلم', 'textarea', s.Note, { full: 1, rows: 2 }) + '</div>',
+      function (f) { var gp = $('[name=GuardianPhone]', f).value.trim(), out = $('[name=Status]', f).value === 'منسحب';
+        if (!gp && !out) return Promise.reject(new Error('جوال ولي الأمر مطلوب، لإرسال تقرير الطالب إليه')); if (gp && !/^[1-9]/.test(waPhone(gp).replace(/^00/, ''))) return Promise.reject(new Error('جوال ولي الأمر غير صحيح، والصيغة: 05xxxxxxxx'));
+        return save('saveStudent', Object.assign({ StudentID: s.StudentID || '', HalaqaID: hid, Stage: lvlName(H(hid).Level) || s.Stage || '', Lesson: s.Lesson || '', Guardian: s.Guardian || '' }, formObj(f))); });
   }
   if ($('#hp')) $('#hp').onchange = function () { hid = this.value; store('bp_h', hid); draw(); };
   $('#add').onclick = function () { form(); }; draw();
@@ -2000,10 +2006,23 @@ function waPhone(p) { p = String(p || '').replace(/[٠-٩]/g, function (d) { ret
 function waText(r, x) { var l = mlv(x.mrate); return 'السلام عليكم ورحمة الله وبركاته\nولي أمر الطالب ' + x.name + '، يسرنا مشاركتكم التقرير الشهري لشهر ' + monthName(r.Month) + ' من برنامج بيان.\nالحضور: ' + (x.pres || 0) + ' من ' + ((x.pres || 0) + (x.abt || 0)) + ' يوماً' + (l < 0 ? '' : '\nالإتقان: ' + MLV[l]) + '\nمرفق ملف التقرير.'; }
 function repName(r) { var h = H(r.HalaqaID); return fileSafe('التقرير الشهري - ' + monthName(r.Month) + ' - ' + (h.Name || '') + '.pdf'); }
 function prevMonth() { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).slice(0, 7); }
+/* شرح إصدار التقرير وإرساله للمشرف */
+function repGuide() {
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var st = [['M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', 'إصدار التقرير', 'في نهاية كل شهر، من زر «+ إصدار تقرير»، ثم اختيار الحلقة والشهر. الحضور يُحسب تلقائياً من تحضير المعلم.'],
+    ['M4 5h16v11H9l-5 4zM8 9h8M8 12h5', 'رسالة الطالب', 'تُكتب رسالة لكل طالب في الخانة التي تحت اسمه. وإن تُركت فارغة كُتبت تلقائياً حسب حضوره.'],
+    ['M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', 'فتح التقرير', 'بعد الحفظ يظهر التقرير في القائمة. «عرض وتحميل» يفتح تقرير الحلقة، وتحته أسماء الطلاب.'],
+    ['M4 12l16-8-6 16-3-7z', 'الإرسال لولي الأمر', 'زر «واتساب» بجانب اسم الطالب يفتح محادثة ولي أمره برسالة جاهزة.<br><b>من الجوال:</b> الملف مرفق، ويبقى اختيار واتساب ثم ولي الأمر والإرسال.<br><b>من الكمبيوتر:</b> يُحمّل الملف على الجهاز، ويُرفق في المحادثة قبل الإرسال.'],
+    ['M12 16V4M7 9l5-5 5 5M4 17v3h16v-3', 'رفع تقرير الحلقة', 'زر «رفع إلى التقارير الدورية» يوصل تقرير الحلقة إلى إدارة بيان.']];
+  var no = S.d.halaqat.reduce(function (a, h) { return a.concat(studentsOf(h.HalaqaID).filter(function (s) { return s.Status !== 'منسحب' && !waPhone(s.GuardianPhone); })); }, []);
+  return '<details class="card pad no-print rgd"' + (store('bp_rgd') === '0' ? '' : ' open') + '><summary>طريقة إصدار التقرير وإرساله لأولياء الأمور</summary><ol>' + st.map(function (x, i) { return '<li><i>' + SV(x[0]) + '</i><div><b>' + (i + 1) + '. ' + x[1] + '</b><p>' + x[2] + '</p></div></li>'; }).join('') + '</ol></details>' +
+    '<div class="no-print rgw' + (no.length ? '' : ' ok') + '">' + SV(no.length ? 'M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z' : 'M20 6 9 17l-5-5') + '<div><b>شرط الإرسال: تسجيل جوال ولي الأمر في بيانات الطالب، ودونه لا يعمل زر «واتساب».</b>' + (no.length ? '<p>بلا جوال (' + no.length + '): ' + esc(no.slice(0, 12).map(function (s) { return s.Name; }).join('، ')) + (no.length > 12 ? '…' : '') + '</p>' : '') + '</div></div>';
+}
 VIEWS.reps = function (v) {
   var d = S.d;
   v.innerHTML = '<div class="h no-print"><h2>' + (S.me.role === 'admin' ? 'التقارير الشهرية للحلقات' : 'التقارير الشهرية للطلاب') + '</h2><span class="sp"></span>' + (S.me.role === 'sup' ? '<button class="btn terra" id="add">+ إصدار تقرير</button>' : '') + '</div>' +
-    (S.me.role === 'admin' ? '' : '<p class="muted no-print" style="font-size:.85rem;margin:-.4rem 0 .8rem">يُصدر تقرير كل حلقة في نهاية كل شهر من التحضير، ثم يُحمّل ويُرفع في نافذة «التقارير الدورية لأولياء الأمور».</p>') + '<div class="card no-print" id="list"></div><div id="sheet"></div>';
+    (S.me.role === 'sup' ? repGuide() : '') + '<div class="card no-print" id="list"></div><div id="sheet"></div>';
+  if ($('.rgd', v)) $('.rgd', v).ontoggle = function () { store('bp_rgd', this.open ? '1' : '0'); };
   var adm = S.me.role === 'admin', up = (d.evidence || []).filter(function (x) { return x.Kind === 'up_reports'; }), fm = '', fe = '';
   if (adm) {
     var months = d.reports.map(function (r) { return r.Month; }).concat([prevMonth()]).filter(function (m, i, a) { return m && a.indexOf(m) === i; }).sort().reverse(); fm = months[0];
