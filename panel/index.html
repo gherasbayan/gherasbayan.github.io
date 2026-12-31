@@ -1332,6 +1332,19 @@ function rqEdit(r) {
     var box = $('#rqeT', f), row = function (t) { var d = document.createElement('div'); d.className = 'rqe-r'; d.innerHTML = '<span class="no"></span><input class="tn" placeholder="اسم المعلم" value="' + esc(t.n) + '"><input class="tp" placeholder="الجوال" dir="ltr" value="' + esc(t.p) + '"><button type="button" class="rm" aria-label="حذف">×</button>'; $('.rm', d).onclick = function () { d.remove(); num(); }; box.appendChild(d); num(); };
     var num = function () { $$('.rqe-r', box).forEach(function (d, k) { $('.no', d).textContent = (k + 1) + '.'; }); };
     (T0.length ? T0 : [{ n: '', p: '' }]).forEach(row);
+    box.addEventListener('paste', function (e) {
+      var tx = (e.clipboardData || window.clipboardData).getData('text') || '', L = tx.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (L.length < 2 || !e.target.closest('.rqe-r')) return;
+      e.preventDefault();
+      var cur = e.target.closest('.rqe-r'), rows = $$('.rqe-r', box), k = rows.indexOf(cur);
+      L.forEach(function (l, j) {
+        var ph = (l.match(/(?:\+?966|0)?5[\d\s-]{8,11}/) || [''])[0], nm = l.replace(ph, '').replace(/^\s*[\(\[]?[\d٠-٩]+[\)\]\.\-:،,]?\s*/, '').replace(/[\s:،,\-–]+$/, '').trim();
+        ph = ph.replace(/[\s-]/g, '');
+        var d = $$('.rqe-r', box)[k + j]; if (!d) { row({ n: '', p: '' }); d = $$('.rqe-r', box)[k + j]; }
+        $('.tn', d).value = nm; if (ph) $('.tp', d).value = ph;
+      });
+      toast('أُضيف ' + L.length + ' أسماء');
+    });
     $('#rqeAdd', f).onclick = function () { row({ n: '', p: '' }); var l = $$('.rqe-r .tn', box).pop(); if (l) l.focus(); };
   }).catch(function (e) { toast(e.message, true); });
 }
