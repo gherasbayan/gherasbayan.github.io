@@ -747,6 +747,7 @@ var SK_REQ = ['جارٍ تحميل الطلبات', 'جلب طلبات الفص�
 /* ============ الاستمارات والصلاحيات ============ */
 var PERMS = [
   ['visit', 'الزيارة الميدانية', 'استمارة'], ['receipt', 'استلام الأدوات التعليمية', 'استمارة'], ['taqyeem', 'تقويم أداء المعلم', 'استمارة'], ['ikhtibar', 'اختبار الطلاب النهائي', 'استمارة'],
+  ['plan', 'خطة الزيارات الإشرافية', 'استمارة'], ['ints', 'مقابلة طالب', 'استمارة'], ['intt', 'مقابلة معلم', 'استمارة'], ['mudawala', 'بطاقة المداولة', 'استمارة'], ['joint', 'الزيارة المشتركة', 'استمارة'], ['evsup', 'تقييم المشرف التعليمي', 'استمارة'], ['evedu', 'تقييم مشرف بيان', 'استمارة'],
   ['rakaez', 'شهادة ركائز', 'عرض'], ['up_motiv', 'شواهد تحفيز الطلاب', 'رفع'], ['up_party', 'نماذج الحفل الختامي', 'رفع'], ['up_doc', 'توثيق البرنامج', 'رفع'], ['up_reports', 'التقارير الدورية لأولياء الأمور', 'رفع'],
   ['quiz', 'أسئلة لقاء بيان التعريفي', 'إدارة'], ['review', 'اعتماد الشواهد', 'إدارة'], ['cycle', 'إعدادات المسابقة', 'إدارة'], ['rakaez_edit', 'إصدار شهادة ركائز', 'إدارة']
 ];
@@ -755,9 +756,9 @@ function can(k) { return S.me.role === 'admin' || (S.me.perms || []).indexOf(k) 
 function pname(k) { var p = PERMS.find(function (x) { return x[0] === k; }); return p ? p[1] : k; }
 function buildForms() {
   var box = $('#fmenu'), pop = $('#fpop'), L = PERMS.filter(function (p) { return can(p[0]); });
-  if (S.me.role === 'teacher') L = L.filter(function (p) { return p[0] === 'rakaez' || p[0] === 'ikhtibar'; });
-  /* اختبار الطلاب للمعلم ومشرف بيان */
-  if (S.me.role === 'admin') L = L.filter(function (p) { return p[0] !== 'ikhtibar'; });
+  if (S.me.role === 'teacher') L = L.filter(function (p) { return p[0] === 'rakaez' || (AUTO_P['معلم'].indexOf(p[0]) > -1); });
+  /* استمارات لا تظهر للإدارة */
+  if (S.me.role === 'admin') L = L.filter(function (p) { return ['ikhtibar', 'plan', 'ints', 'intt', 'mudawala', 'joint'].indexOf(p[0]) < 0; });
   /* ما له تبويب لا يتكرر في القائمة */
   if (S.me.role === 'sup' || S.me.role === 'edu') L = L.filter(function (p) { return p[0] !== 'visit' && (p[0] !== 'taqyeem' || S.me.role === 'edu'); });
   var one = S.me.role === 'teacher' && L.length === 1; $('#fbtn').textContent = one ? L[0][1] : 'الاستمارات ▾'; $('#fbtn').dataset.one = one ? L[0][0] : '';
@@ -845,7 +846,7 @@ function rakaezView(v) {
 function permsForm(u) {
   var cur = (u.Perms || '').split(',').filter(Boolean);
   /* الرفع مربوط بمجلد الجهة، والإداري لا يتبع جهة */
-  var PL = PERMS.filter(function (p) { return u.Role !== 'إداري' || !UPLOADS[p[0]]; });
+  var PL = PERMS.filter(function (p) { return p[0] !== 'evedu' && (u.Role !== 'إداري' || !UPLOADS[p[0]]); });
   modal('صلاحيات ' + u.Name, '<p class="muted" style="margin:-.4rem 0 .8rem;font-size:.88rem">تظهر الصلاحيات المختارة له في قائمة «الاستمارات» أعلى لوحته.</p><div class="perms">' + PL.map(function (p) { return '<label><input type="checkbox" name="p_' + p[0] + '"' + ((AUTO_P[u.Role] || []).indexOf(p[0]) > -1 ? ' checked disabled' : cur.indexOf(p[0]) > -1 ? ' checked' : '') + '> ' + esc(p[1]) + '</label>'; }).join('') + '</div>',
     function (f) { var L = PL.filter(function (p) { return $('[name=p_' + p[0] + ']', f).checked; }).map(function (p) { return p[0]; }); return api('setPerms', { id: u.UserID, perms: L }).then(function () { toast('حُفظت الصلاحيات'); load(true); }); });
 }
@@ -2033,31 +2034,55 @@ var FORM_K = {
   visit: { p: 'ziyarah', t: 'الزيارة الميدانية وتقييم الجاهزية', n: 'زيارة جديدة', e: 'لا توجد زيارات محفوظة بعد.' },
   receipt: { p: 'istilam', t: 'استلام الأدوات التعليمية', n: 'نموذج جديد', e: 'لا توجد نماذج محفوظة بعد.' },
   taqyeem: { p: 'taqyeem', t: 'تقويم أداء المعلم', n: 'تقويم جديد', e: 'لا توجد تقييمات محفوظة بعد.' },
-  ikhtibar: { p: 'ikhtibar', t: 'اختبار الطلاب النهائي', n: 'اختبار جديد', e: 'لا توجد اختبارات محفوظة بعد.' }
+  ikhtibar: { p: 'ikhtibar', t: 'اختبار الطلاب النهائي', n: 'اختبار جديد', e: 'لا توجد اختبارات محفوظة بعد.' },
+  /* s: ما تُربط به الاستمارة: e الجهة، u مشرف بيان، وما عداهما الحلقة. g: من محرك نماذج الإشراف */
+  plan: { p: 'khittat-ziyarat', t: 'خطة الزيارات الإشرافية', n: 'خطة جديدة', e: 'لا توجد خطط محفوظة بعد.', s: 'e', g: 1 },
+  ints: { p: 'muqabalat-talib', t: 'مقابلة طالب', n: 'مقابلة جديدة', e: 'لا توجد مقابلات محفوظة بعد.', g: 1 },
+  intt: { p: 'muqabala', t: 'مقابلة معلم', n: 'مقابلة جديدة', e: 'لا توجد مقابلات محفوظة بعد.', s: 'e' },
+  mudawala: { p: 'mudawala', t: 'بطاقة ملاحظة المداولة', n: 'بطاقة جديدة', e: 'لا توجد بطاقات محفوظة بعد.', g: 1 },
+  joint: { p: 'ziyarah-mushtaraka', t: 'الزيارة المشتركة', n: 'زيارة جديدة', e: 'لا توجد زيارات محفوظة بعد.', g: 1 },
+  evsup: { p: 'taqyeem-mushrif', t: 'تقييم أداء المشرف التعليمي', n: 'تقييم جديد', e: 'لا توجد تقييمات محفوظة بعد.', s: 'e', g: 1 },
+  evedu: { p: 'taqyeem-bayan', t: 'تقييم أداء مشرف بيان', n: 'تقييم جديد', e: 'لا توجد تقييمات محفوظة بعد.', s: 'u', g: 1 }
 };
 var FORM_LV = ['المستوى الأول: الحروف', 'المستوى الثاني: الحركات والمدود', 'المستوى الثالث: التنوينات والسكون والشدّات', 'المستوى الرابع: خاتمة التلاوة'];
 /* استمارات تظهر تلقائياً لكل دور دون تفعيلها من الصلاحيات (يطابق perms_ في الخادم) */
-var AUTO_P = { 'مشرف': ['receipt', 'visit', 'taqyeem'], 'مشرف تعليمي': ['visit', 'receipt', 'taqyeem', 'ikhtibar'], 'معلم': ['ikhtibar'] };
+var AUTO_P = { 'مشرف': ['receipt', 'visit', 'taqyeem', 'plan', 'ints', 'intt'], 'مشرف تعليمي': ['visit', 'receipt', 'taqyeem', 'ikhtibar', 'plan', 'mudawala', 'joint', 'evsup'], 'معلم': ['ikhtibar', 'ints'] };
 function dirH() { return S.d.dir || S.d.halaqat.map(function (h) { var t = U(h.TeacherID), e = E(h.EntityID); return { HalaqaID: h.HalaqaID, Name: h.Name, EntityID: h.EntityID, EntityName: e.Name, Hood: e.Hood, Kind: e.Kind, Period: h.Period, TeacherName: t.Name, TeacherPhone: t.Phone, SupName: (supsOf(h.EntityID)[0] || {}).Name, Level: h.Level, Count: studentsOf(h.HalaqaID).filter(function (s) { return s.Status !== 'منسحب'; }).length }; }); }
 function semester() { var m = +today().slice(5, 7); return m >= 8 || m <= 1 ? 'الأول' : 'الثاني'; }
+/* الهدف الذي تُربط به الاستمارة */
+function formTargets(s) {
+  if (s === 'e') return (S.d.entities.length ? S.d.entities : dirH().map(function (h) { return { EntityID: h.EntityID, Name: h.EntityName, Hood: h.Hood }; }).filter(function (e, i, L) { return L.findIndex(function (x) { return x.EntityID === e.EntityID; }) === i; })).map(function (e) { return { id: e.EntityID, EntityID: e.EntityID, EntityName: e.Name, Name: e.Name, Hood: e.Hood, SupName: (supsOf(e.EntityID)[0] || {}).Name }; });
+  if (s === 'u') return S.d.users.filter(function (u) { return u.Role === 'مشرف تعليمي'; }).map(function (u) { return { id: u.UserID, Name: u.Name }; });
+  return dirH().map(function (h) { return Object.assign({ id: h.HalaqaID }, h); });
+}
 function formView(k) {
   return function (v) {
-    var K = FORM_K[k], L = (S.d.forms || []).filter(function (f) { return f.Kind === k; }).sort(function (a, b) { return a.At < b.At ? 1 : -1; });
+    var K = FORM_K[k], hal = !K.s, L = (S.d.forms || []).filter(function (f) { return f.Kind === k; }).sort(function (a, b) { return a.At < b.At ? 1 : -1; });
     v.innerHTML = '<div class="h"><h2>' + K.t + '</h2><span class="sp"></span><button class="btn terra" id="nf">+ ' + K.n + '</button></div><div class="card" id="list">' +
-      (!L.length ? '<p class="empty">' + K.e + '</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحلقة</th><th>الجهة</th><th>بواسطة</th><th></th></tr></thead><tbody>' +
-        L.map(function (f) { return '<tr><td>' + esc(f.Date) + '</td><td><b>' + esc(f.HalaqaName) + '</b></td><td class="muted">' + esc(f.EntityName) + '</td><td class="muted">' + esc(f.UserName) + '</td><td><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.Url) + '">عرض PDF</a></td></tr>'; }).join('') + '</tbody></table></div>') + '</div>';
+      (!L.length ? '<p class="empty">' + K.e + '</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>التاريخ</th>' + (hal ? '<th>الحلقة</th>' : K.g || k === 'intt' ? '<th>الموضوع</th>' : '') + (K.s === 'u' ? '' : '<th>الجهة</th>') + '<th>بواسطة</th><th></th></tr></thead><tbody>' +
+        L.map(function (f) { return '<tr><td>' + esc(f.Date) + '</td><td><b>' + esc(hal ? f.HalaqaName : f.Subject || '—') + '</b>' + (hal && f.Subject ? '<div class="muted" style="font-size:.8rem">' + esc(f.Subject) + '</div>' : '') + '</td>' + (K.s === 'u' ? '' : '<td class="muted">' + esc(f.EntityName) + '</td>') + '<td class="muted">' + esc(f.UserName) + '</td><td><div class="acts">' + (k === 'plan' && f.Rid && f.UserID === S.me.UserID ? '<button class="btn terra sm" type="button" data-rs="' + esc(f.Rid) + '" data-en="' + esc(f.EntityID) + '">استكمال</button>' : '') + '<a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(f.Url) + '">عرض PDF</a></div></td></tr>'; }).join('') + '</tbody></table></div>') + '</div>';
+    $$('[data-rs]', v).forEach(function (b) { b.onclick = function () { var t = formTargets('e').find(function (x) { return x.id === b.dataset.en; }); if (t) formOpen(k, t, b.dataset.rs); }; });
     $('#nf').onclick = function () {
-      var D = dirH(); if (!D.length) return toast('لا توجد حلقات مسجّلة', true);
+      var D = formTargets(K.s), lb = K.s === 'e' ? 'الجهة' : K.s === 'u' ? 'مشرف بيان' : 'الحلقة'; if (!D.length) return toast(K.s === 'e' ? 'لا توجد جهات مسجّلة' : K.s === 'u' ? 'لا يوجد مشرف بيان مسجّل' : 'لا توجد حلقات مسجّلة', true);
       if (D.length === 1) return formOpen(k, D[0]);
-      modal(K.n, field('fh', 'الحلقة', 'select', '', { req: 1, full: 1, options: opts(D, '', 'HalaqaID', function (h) { return h.Name + (h.EntityName ? ' — ' + h.EntityName : ''); }, 'اختر الحلقة…') }), function (f) {
-        var id = $('[name=fh]', f).value; setTimeout(function () { formOpen(k, D.find(function (h) { return h.HalaqaID === id; })); }, 0);
+      modal(K.n, field('fh', lb, 'select', '', { req: 1, full: 1, options: opts(D, '', 'id', function (h) { return h.Name + (hal && h.EntityName ? ' — ' + h.EntityName : ''); }, 'اختيار ' + lb + '…') }), function (f) {
+        var id = $('[name=fh]', f).value; setTimeout(function () { formOpen(k, D.find(function (h) { return h.id === id; })); }, 0);
       }, 'فتح الاستمارة');
     };
   };
 }
 /* البيانات المعروفة عن الحلقة بأسماء خانات كل استمارة */
 function formInfo(k, h) {
-  var tch = S.me.role === 'teacher', sup = S.me.role === 'sup' || tch, lv = LEVELS.indexOf(h.Level), o = { supType: tch ? 'معلم/ـة الحلقة/الفصل' : sup ? 'مشرف/ـة الحلقة/الفصل' : 'مشرف/ـة بيان' };
+  var o;
+  if (k === 'intt') return { sup: S.me.Name };
+  if (FORM_K[k].g) {
+    var me = S.me.Name, lvl = FORM_LV[LEVELS.indexOf(h.Level)] || '', sn = S.me.role === 'sup' ? me : h.SupName, yr = (hijri().match(/1[4-5]\d\d/) || [''])[0];
+    o = { plan: { org: h.EntityName, sup: sn, term: semester(), year: yr + ' هـ' }, ints: { tch: h.TeacherName, grp: h.Name, sup: S.me.role === 'teacher' ? '' : sn, date: today() },
+      mudawala: { sup: sn, org: h.EntityName, tch: h.TeacherName, level: lvl, date: today() }, joint: { org: h.EntityName, level: lvl, sup: sn, tch: h.TeacherName, date: today() },
+      evsup: { org: h.EntityName, sup: sn, term: semester(), tc: S.d.users.filter(function (u) { return u.Role === 'معلم' && u.EntityID === h.EntityID && u.Status !== 'موقوف'; }).length || '', date: today() }, evedu: { name: h.Name } }[k];
+    Object.keys(o).forEach(function (x) { if (o[x] == null || o[x] === '') delete o[x]; else o[x] = String(o[x]); }); return o;
+  }
+  var tch = S.me.role === 'teacher', sup = S.me.role === 'sup' || tch, lv = LEVELS.indexOf(h.Level); o = { supType: tch ? 'معلم/ـة الحلقة/الفصل' : sup ? 'مشرف/ـة الحلقة/الفصل' : 'مشرف/ـة بيان' };
   var kd = /نسائي/.test(h.Kind || '') ? 'دار نسائية' : h.Kind ? 'حلقة قرآنية' : '', pr = PERIODS.indexOf(h.Period);
   if (sup) o[k === 'ikhtibar' ? 'sup' : 'halaqaSup'] = S.me.Name;
   o.teacher = h.TeacherName;
@@ -2071,17 +2096,19 @@ function formInfo(k, h) {
 }
 /* درجة البيئة التعليمية في فرسان بيان (من 5): طاولات الطلاب 2، وشاشة العرض 3 */
 function envOf(d) { var n = function (i) { var x = (d.needs || []).find(function (y) { return y.no === i; }); return x && parseFloat(x.available) > 0; }; return (n(1) ? 2 : 0) + (n(3) ? 3 : 0); }
-function formOpen(k, h) {
+/* معلمو الجهة وحلقاتهم لخطة الزيارات */
+function planRows(h) { return dirH().filter(function (x) { return x.EntityID === h.EntityID && x.TeacherName; }).map(function (x) { return { name: x.TeacherName, level: x.Name + (LEVELS.indexOf(x.Level) > -1 ? ' / ' + FORM_LV[LEVELS.indexOf(x.Level)].split(': ')[1] : '') }; }); }
+function formOpen(k, h, rid) {
   var K = FORM_K[k], w = document.createElement('div'); w.className = 'fsheet'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', K.t);
   w.innerHTML = '<div class="fs-bar"><button class="btn ghost sm" type="button" data-bk>رجوع</button><b>' + esc(K.t) + '</b><span class="muted">' + esc(h.Name) + '</span></div><div class="fs-st" role="status" hidden></div>';
-  var fr = document.createElement('iframe'); fr.title = K.t; fr.allow = 'web-share; clipboard-write'; fr.name = JSON.stringify({ bp: 1, h: h.HalaqaID, info: formInfo(k, h) }); fr.src = FORM_HOST + '/' + K.p + '/';
+  var fr = document.createElement('iframe'); fr.title = K.t; fr.allow = 'web-share; clipboard-write'; fr.name = JSON.stringify({ bp: 1, h: h.id + (rid || ''), role: S.me.role, info: formInfo(k, h), t: k === 'plan' ? { tch: planRows(h) } : null }); fr.src = FORM_HOST + '/' + K.p + '/' + (rid ? '#id=' + encodeURIComponent(rid) : '');
   w.appendChild(fr); document.body.appendChild(w); document.documentElement.classList.add('mod-open');
   var st = $('.fs-st', w), job = null, at = 0;
   function say(t, bad) { st.hidden = false; st.className = 'fs-st' + (bad ? ' bad' : ''); st.textContent = t; }
   function close() { window.removeEventListener('message', got); w.remove(); document.documentElement.classList.remove('mod-open'); }
   function keep() {
     say('جارٍ حفظ نسخة في مجلد الجهة…');
-    api('saveForm', { kind: k, halaqaId: h.HalaqaID, date: today(), data: job.data, pdf: job.pdf }).then(function () {
+    api('saveForm', { kind: k, halaqaId: K.s ? '' : h.HalaqaID, entityId: h.EntityID || '', date: today(), data: job.data, pdf: job.pdf }).then(function () {
       job = null; return new Promise(function (r) { setTimeout(r, Math.max(0, 3500 - (Date.now() - at))); });
     }).then(function () { close(); toast('أُرسلت الاستمارة وحُفظت نسخة منها في مجلد الجهة'); return load(true); }).catch(function (e) {
       if (!w.isConnected) return; say('وصلت الاستمارة إلى إدارة بيان، وتعذّر حفظ نسخة البوابة: ' + e.message + ' ', true);
@@ -2093,6 +2120,8 @@ function formOpen(k, h) {
     if (e.data.bp === 'nopdf') return say('وصلت الاستمارة دون التقرير. تُحفظ نسخة البوابة بعد إعادة إرسال التقرير من الاستمارة.', true);
     if (e.data.bp !== 'sent' || job || !e.data.data) return;
     var d = e.data.data; if (k === 'visit') d.envScore = envOf(d);
+    /* الموضوع ورقم المتابعة أول البيانات ليقرأهما الخادم سريعاً */
+    if (K.g || k === 'intt') { d = Object.assign({ subj: K.g ? String(d.subject || '') : String((d.info || {}).name || ''), rid: k === 'plan' ? String(d.id || '') : '' }, d); delete d.data; }
     job = { data: d, pdf: String(e.data.pdf || '').replace(/^data:[^,]*,/, '') }; at = Date.now(); keep();
   }
   window.addEventListener('message', got);
@@ -2102,6 +2131,7 @@ VIEWS.f_receipt = formView('receipt');
 VIEWS.f_visit = formView('visit');
 VIEWS.f_taqyeem = VIEWS.eval = formView('taqyeem');
 VIEWS.f_ikhtibar = formView('ikhtibar');
+['plan', 'ints', 'intt', 'mudawala', 'joint', 'evsup', 'evedu'].forEach(function (k) { VIEWS['f_' + k] = formView(k); });
 /* الزيارات المسجّلة بالنموذج السابق تبقى للعرض أسفل القائمة */
 var _oldVisits = VIEWS.visits;
 VIEWS.visits = function (v) {
