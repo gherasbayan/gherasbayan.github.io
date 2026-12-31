@@ -112,7 +112,7 @@ select.st option{background:#fff;color:var(--ink)}
 .rx-st div{text-align:center;position:relative;font-size:11px;color:#9AA7B8}.rx-st i{display:block;width:28px;height:28px;border-radius:50%;margin:0 auto 5px;background:#fff;border:4px solid #E3E8F0;box-sizing:border-box}
 .rx-st .dn{color:#427584}.rx-st .dn i{border-color:#427584;background:#427584}.rx-st .on{color:#1E355E}.rx-st .on i{border-color:#D2896E;background:#D2896E;box-shadow:0 0 0 4px #F8EAE4}
 .rx-ls{margin-top:12px;text-align:center;background:#F4F6FA;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#1E355E;line-height:1.7}.rx-ls span{color:#5B6678}
-.rx-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.rx-tile{border:1px solid #E3E8F0;border-radius:16px;padding:16px 22px}
+.rx-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.rx-two.one{grid-template-columns:1fr}.rx-tile{border:1px solid #E3E8F0;border-radius:16px;padding:16px 22px}
 .rx-big{font-size:32px;color:#1E355E;line-height:1.15;margin-top:12px}.rx-big small{font-size:14px;color:#5B6678}
 .rx-bar{height:10px;border-radius:10px;background:#E6EFF1;margin-top:12px;overflow:hidden}.rx-bar i{display:block;height:100%;background:#427584;border-radius:10px}
 .rx-det{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:nowrap}.rx-det span{white-space:nowrap;background:#F4F6FA;border-radius:9px;padding:4px 8px;font-size:11px;color:#5B6678}
@@ -122,7 +122,7 @@ select.st option{background:#fff;color:var(--ink)}
 .rx-sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:16px}.rx-sig>div{text-align:center;color:#5B6678;font-size:12.5px}
 .rx-sig .ln{display:flex;align-items:flex-end;justify-content:center;width:230px;height:52px;border-bottom:1px solid #C9D1DD;margin:2px auto 6px}.rx-sig .ln img{height:48px;max-width:220px;object-fit:contain}.rx-sig b{color:#1E355E;font-size:13.5px}
 .rx-ft{margin-top:18px;padding-top:10px;border-top:1px solid #E6EBF2;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:#9AA7B8;font-size:10.5px}.rx-ft span:first-child{color:#7D8AA0;font-weight:700}
-.rx-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.rx-kp div{background:#F4F6FA;border-radius:12px;padding:9px 14px}.rx-kp span{display:block;color:#5B6678;font-size:11.5px}.rx-kp b{font-size:21px;color:#1E355E}.rx-kp div.k{background:#1E355E}.rx-kp div.k span{color:rgba(255,255,255,.75)}.rx-kp div.k b{color:#fff}
+.rx-kp.k3{grid-template-columns:repeat(3,1fr)!important}.rx-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.rx-kp div{background:#F4F6FA;border-radius:12px;padding:9px 14px}.rx-kp span{display:block;color:#5B6678;font-size:11.5px}.rx-kp b{font-size:21px;color:#1E355E}.rx-kp div.k{background:#1E355E}.rx-kp div.k span{color:rgba(255,255,255,.75)}.rx-kp div.k b{color:#fff}
 .rx-tb{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}.rx-tb th{background:#1E355E;color:#fff;font-weight:normal;padding:7px 10px;text-align:right}.rx-tb th:first-child{border-radius:0 10px 0 0}.rx-tb th:last-child{border-radius:10px 0 0 0}.rx-tb td{padding:5px 10px;border-bottom:1px solid #E3E8F0;white-space:nowrap}.rx-tb td.w{white-space:normal;color:#5B6678;font-size:11.5px}
 .rx-pl{display:inline-block;border-radius:9px;padding:1px 9px;font-size:11px}.rx-p1{background:#E6EFF1;color:#2F5C68}.rx-p2{background:#E8ECF3;color:#1E355E}.rx-p3{background:#FBF1DD;color:#9A6B12}.rx-p4{background:#F6E3E0;color:#BA4B3E}.rx-p0{background:#F4F6FA;color:#9AA7B8}
 .rx-note{margin-top:12px;background:#F4F6FA;border-radius:12px;padding:10px 16px;font-size:12.5px;line-height:1.8}
@@ -1486,8 +1486,8 @@ VIEWS.hals = function (v) {
   v.innerHTML = '<div class="h"><h2>الحلقات</h2><span class="sp"></span><button class="btn terra" id="add">+ حلقة جديدة</button></div><div class="card" id="list"></div>';
   var L = S.d.halaqat.filter(function (h) { return !S.halEnt || h.EntityID === S.halEnt; });
   if (S.halEnt) { var hb = document.createElement('div'); hb.className = 'usum'; hb.innerHTML = '<span>حلقات</span><b>' + esc(E(S.halEnt).Name) + '</b><span class="sp"></span><button type="button" class="btn ghost sm" id="hclr">عرض كل الحلقات</button>'; $('#list').parentNode.insertBefore(hb, $('#list')); $('#hclr').onclick = function () { S.halEnt = ''; render(); }; }
-  $('#list').innerHTML = !L.length ? '<p class="empty">لا توجد حلقات. أضف الجهات أولاً ثم الحلقات.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>الحلقة</th><th>الجهة</th><th>المعلم</th><th>المستوى</th><th>الأسبوع</th><th>الفترة / الأيام</th><th>الطلاب</th><th></th></tr></thead><tbody>' +
-    L.map(function (h) { return '<tr><td><b>' + esc(h.Name) + '</b></td><td>' + esc(E(h.EntityID).Name) + '</td><td>' + (h.TeacherID ? esc(U(h.TeacherID).Name) : '<span class="pill r">بلا معلم</span>') + '</td><td class="muted">' + esc(h.Level) + '</td><td>' + (curWeek(h) ? (curWeek(h) > 15 ? '<span class="pill n">انتهت</span>' : curWeek(h) + ' / 15') : '<span class="pill r">لم يُحدَّد</span>') + '</td><td class="muted">' + esc([h.Period, h.Days].filter(Boolean).join(' · ')) + '</td><td>' + studentsOf(h.HalaqaID).length + '</td><td><div class="acts"><button class="btn ghost sm" data-e="' + h.HalaqaID + '">تعديل</button><button class="btn ghost sm" data-d="' + h.HalaqaID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
+  $('#list').innerHTML = !L.length ? '<p class="empty">لا توجد حلقات. أضف الجهات أولاً ثم الحلقات.</p>' : '<div class="scroll"><table class="tbl"><thead><tr><th>الحلقة</th><th>الجهة</th><th>المعلم</th><th>المستوى</th>' + (ATT_ONLY ? '' : '<th>الأسبوع</th>') + '<th>الفترة / الأيام</th><th>الطلاب</th><th></th></tr></thead><tbody>' +
+    L.map(function (h) { return '<tr><td><b>' + esc(h.Name) + '</b></td><td>' + esc(E(h.EntityID).Name) + '</td><td>' + (h.TeacherID ? esc(U(h.TeacherID).Name) : '<span class="pill r">بلا معلم</span>') + '</td><td class="muted">' + esc(h.Level) + '</td>' + (ATT_ONLY ? '' : '<td>' + (curWeek(h) ? (curWeek(h) > 15 ? '<span class="pill n">انتهت</span>' : curWeek(h) + ' / 15') : '<span class="pill r">لم يُحدَّد</span>') + '</td>') + '<td class="muted">' + esc([h.Period, h.Days].filter(Boolean).join(' · ')) + '</td><td>' + studentsOf(h.HalaqaID).length + '</td><td><div class="acts"><button class="btn ghost sm" data-e="' + h.HalaqaID + '">تعديل</button><button class="btn ghost sm" data-d="' + h.HalaqaID + '">حذف</button></div></td></tr>'; }).join('') + '</tbody></table></div>';
   function form(h) {
     h = h || {};
     if (!S.d.entities.length) return toast(S.me.role === 'sup' ? 'لم تُسند إليك جهات بعد' : 'أضف جهة أولاً', true);
@@ -1496,8 +1496,8 @@ VIEWS.hals = function (v) {
       field('TeacherID', 'المعلم', 'select', '', { options: opts(users('معلم'), h.TeacherID, 'UserID', function (u) { return u.Name; }, '— بلا معلم —') }) +
       field('Level', 'المستوى', 'select', '', { options: opts(LEVELS, h.Level, null, null, 'اختر…') }) + field('Period', 'الفترة', 'select', '', { options: opts(PERIODS, h.Period, null, null, 'اختر…') }) +
       field('Days', 'أيام الحلقة', 'select', '', { options: opts(['4 أيام', '5 أيام'], h.Days, null, null, 'اختر…') }) +
-      field('PlanWeek', 'الأسبوع الحالي في الخطة الدراسية', 'select', '', { full: 1, options: '<option value="">— لم يبدأ بعد —</option>' + Array.from({ length: 15 }, function (_, i) { var n = String(i + 1); return '<option value="' + n + '"' + (String(curWeek(h)) === n ? ' selected' : '') + '>الأسبوع ' + n + (n === '1' ? ' (تسجيل ومراجعة)' : '') + '</option>'; }).join('') }) +
-      '<p class="muted full" style="margin:-.4rem 0 .6rem;font-size:.82rem">يتقدّم الأسبوع تلقائياً كل يوم أحد، ويظهر للمعلم «درس اليوم» منه.</p></div>',
+      (ATT_ONLY ? '<input type="hidden" name="PlanWeek" value="' + esc(h.PlanWeek || '') + '">' : field('PlanWeek', 'الأسبوع الحالي في الخطة الدراسية', 'select', '', { full: 1, options: '<option value="">— لم يبدأ بعد —</option>' + Array.from({ length: 15 }, function (_, i) { var n = String(i + 1); return '<option value="' + n + '"' + (String(curWeek(h)) === n ? ' selected' : '') + '>الأسبوع ' + n + (n === '1' ? ' (تسجيل ومراجعة)' : '') + '</option>'; }).join('') }) +
+      '<p class="muted full" style="margin:-.4rem 0 .6rem;font-size:.82rem">يتقدّم الأسبوع تلقائياً كل يوم أحد، ويظهر للمعلم «درس اليوم» منه.</p>') + '</div>',
       function (f) { var o = formObj(f); if (h.HalaqaID && o.PlanWeek === String(curWeek(h))) o.PlanWeek = h.PlanWeek; return save('saveHalaqa', Object.assign({ HalaqaID: h.HalaqaID || '' }, o)); });
   }
   $$('[data-e]', v).forEach(function (b) { b.onclick = function () { form(H(b.dataset.e)); }; });
@@ -1658,6 +1658,7 @@ function curWeek(h, at) {
 function normSura(n) { return String(n).replace(/[إأآ]/g, 'ا').replace(/^الا/, 'الا'); }
 function tahLink(sura) { var k = Object.keys(TAHAJJI).find(function (x) { return normSura(x) === normSura(sura); }); return k ? 'https://drive.google.com/drive/folders/' + TAHAJJI[k] : ''; }
 function lessonCard(h) {
+  if (ATT_ONLY) return '';
   var k = planKey(h), name = PLAN.names[k];
   var head = '<div class="lsn-h"><b>درس اليوم</b>';
   if (!k) return '<div class="lsn">' + head + '</div><p class="muted" style="margin:.3rem 0 0">لم يُحدَّد مستوى الحلقة بعد.</p></div>';
@@ -1680,7 +1681,7 @@ function teacherHome(v) {
   v.innerHTML = hello() + '<div class="h"><span class="sp"></span>' + (done < d.halaqat.length ? '<button class="btn green" id="go">تحضير اليوم</button>' : '<span class="pill g">تم تحضير اليوم</span>') + '</div>' +
     d.halaqat.map(function (h) {
       var L = studentsOf(h.HalaqaID), e = E(h.EntityID), sup = supsOf(e.EntityID)[0] || {};
-      return '<div class="card pad ent">' + lessonCard(h) + '<h3 style="margin-top:1rem">' + esc(h.Name) + '</h3><div class="meta">' + esc([e.Name, h.Level, h.Period, h.Days].filter(Boolean).join(' · ')) + (sup.Name ? ' · المشرف: ' + esc(sup.Name) + (sup.Phone ? ' <span dir="ltr">' + esc(sup.Phone) + '</span>' : '') : '') + '</div>' +
+      return '<div class="card pad ent">' + lessonCard(h) + '<h3' + (ATT_ONLY ? '' : ' style="margin-top:1rem"') + '>' + esc(h.Name) + '</h3><div class="meta">' + esc([e.Name, h.Level, h.Period, h.Days].filter(Boolean).join(' · ')) + (sup.Name ? ' · المشرف: ' + esc(sup.Name) + (sup.Phone ? ' <span dir="ltr">' + esc(sup.Phone) + '</span>' : '') : '') + '</div>' +
         '<div class="kpis" style="margin:.8rem 0 0"><div class="kpi card"><b>' + L.filter(function (s) { return s.Status !== 'منسحب'; }).length + '</b><span>طالب</span></div><div class="kpi card g"><b>' + (rate(attOf(h.HalaqaID, daysAgo(30))) == null ? '—' : rate(attOf(h.HalaqaID, daysAgo(30))) + '%') + '</b><span>الحضور (30 يوماً)</span></div><div class="kpi card t"><b>' + new Set(attOf(h.HalaqaID, daysAgo(30)).map(function (a) { return a.Date; })).size + '</b><span>يوم تحضير (30 يوماً)</span></div></div></div>';
     }).join('');
   if ($('#go')) $('#go').onclick = function () { S.tab = 'att'; buildTabs(true); };
@@ -1848,28 +1849,30 @@ VIEWS.profile = function (v) {
 };
 
 /* ============ التحضير ============ */
-var ATT2 = [['أتقن', 'g'], ['لم يتقن', 'y'], ['غائب', 'r'], ['غائب بعذر', 'lb'], ['انصرف', 'o']];
+/* المرحلة الأولى: تحضير فقط. عند false تعود الخطة ودرس اليوم و«أتقن / لم يتقن» */
+var ATT_ONLY = true;
+var ATT2 = (ATT_ONLY ? [['حاضر', 'g'], ['متأخر', 'y']] : [['أتقن', 'g'], ['لم يتقن', 'y']]).concat([['غائب', 'r'], ['غائب بعذر', 'lb'], ['انصرف', 'o']]);
 var ACLS = { 'أتقن': 'g', 'لم يتقن': 'y', 'غائب': 'r', 'غائب بعذر': 'lb', 'انصرف': 'o', 'حاضر': 'g', 'متأخر': 'y', 'مستأذن': 'lb' };
 var PRESENT = ['حاضر', 'متأخر', 'أتقن', 'لم يتقن', 'انصرف'], ABSENT = ['غائب', 'مستأذن', 'غائب بعذر'];
 VIEWS.att = function (v) {
   if (!S.d.halaqat.length) { v.innerHTML = '<div class="card empty">' + (S.me.role === 'teacher' ? 'لم تُسند إليك حلقة بعد.' : 'لا توجد حلقات بعد.') + '</div>'; return; }
   var hid = store('bp_h') && H(store('bp_h')).HalaqaID ? store('bp_h') : S.d.halaqat[0].HalaqaID, date = today(), marks = {};
   v.innerHTML = '<div class="h"><h2>تحضير الطلاب</h2><div class="filters">' + (S.d.halaqat.length > 1 ? halPicker('hp', hid) : '') + '<input type="date" id="dt" max="' + today() + '" value="' + date + '"></div></div>' +
-    '<div class="card pad"><div class="h" style="margin-bottom:.5rem"><button class="btn ghost sm" id="all">الكل أتقن</button><div class="sumrow" id="sum"></div><span class="sp"></span><button class="btn green" id="sv">حفظ التحضير</button></div>' +
-    '<div class="att-help"><div><b>أتقن / لم يتقن</b><span>حاضر، مع تقييم إتقانه لدرس اليوم</span></div><div><b>انصرف</b><span>حاضر وانصرف قبل نهاية الحلقة</span></div><div><b>غائب / غائب بعذر</b><span>لم يحضر</span></div></div><div class="att" id="list"></div></div>' +
+    '<div class="card pad"><div class="h" style="margin-bottom:.5rem"><button class="btn ghost sm" id="all">الكل ' + ATT2[0][0] + '</button><div class="sumrow" id="sum"></div><span class="sp"></span><button class="btn green" id="sv">حفظ التحضير</button></div>' +
+    (ATT_ONLY ? '' : '<div class="att-help"><div><b>أتقن / لم يتقن</b><span>حاضر، مع تقييم إتقانه لدرس اليوم</span></div><div><b>انصرف</b><span>حاضر وانصرف قبل نهاية الحلقة</span></div><div><b>غائب / غائب بعذر</b><span>لم يحضر</span></div></div>') + '<div class="att" id="list"></div></div>' +
     '<div class="card pad" style="margin-top:1rem"><h3 style="margin:0 0 .6rem;color:var(--navy);font-size:1rem">آخر 7 أيام دراسية</h3><div class="scroll" id="hist"></div><div class="leg">' + ATT2.map(function (x) { return '<span><i class="dot c-' + x[1] + '"></i>' + x[0] + '</span>'; }).join('') + '</div></div>';
   function paint(sid) {
     var sel = $('select[data-s="' + sid + '"]', v), m = marks[sid], lv = $('[data-lv="' + sid + '"]', v);
     sel.value = m ? m.s : ''; sel.className = 'st' + (m ? ' c-' + (ACLS[m.s] || '') : '');
-    lv.innerHTML = m && m.s === 'انصرف' ? '<button type="button" class="pill ' + (m.lesson === 'أتقن' ? 'g' : 'a') + '" data-ed="' + sid + '" title="تعديل بيانات الانصراف">' + esc(m.lesson || '') + (m.time ? ' · ' + esc(m.time) : '') + '</button>' : '';
+    lv.innerHTML = m && m.s === 'انصرف' ? '<button type="button" class="pill ' + (ATT_ONLY ? 'n' : m.lesson === 'أتقن' ? 'g' : 'a') + '" data-ed="' + sid + '" title="تعديل بيانات الانصراف">' + esc([m.lesson, m.time].filter(Boolean).join(' · ') || 'التفاصيل') + '</button>' : '';
     var ed = $('[data-ed]', lv); if (ed) ed.onclick = function () { leave(sid, m); };
   }
   function leave(sid, prev) {
     var s = (S.d.students || []).find(function (x) { return x.StudentID === sid; }) || {}, m = prev && prev.s === 'انصرف' ? prev : {}, saved = false;
     var now = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' });
-    modal('انصراف مبكر — ' + s.Name, '<div class="fld"><span>حالة الدرس قبل الانصراف <em>*</em></span><div class="seg2">' + ['أتقن', 'لم يتقن'].map(function (x) { return '<label><input type="radio" name="lesson" value="' + x + '"' + (m.lesson === x ? ' checked' : '') + '> ' + x + '</label>'; }).join('') + '</div></div>' +
+    modal('انصراف مبكر — ' + s.Name, (ATT_ONLY ? '' : '<div class="fld"><span>حالة الدرس قبل الانصراف <em>*</em></span><div class="seg2">' + ['أتقن', 'لم يتقن'].map(function (x) { return '<label><input type="radio" name="lesson" value="' + x + '"' + (m.lesson === x ? ' checked' : '') + '> ' + x + '</label>'; }).join('') + '</div></div>') +
       field('time', 'وقت الانصراف', 'time', m.time || now, { req: 1 }) + field('reason', 'سبب الانصراف (اختياري)', 'text', m.reason || ''),
-      function (f) { var l = $('[name=lesson]:checked', f); if (!l) return Promise.reject(new Error('اختر حالة الدرس قبل الانصراف')); marks[sid] = { s: 'انصرف', lesson: l.value, time: $('[name=time]', f).value, reason: $('[name=reason]', f).value.trim() }; saved = true; paint(sid); sum(); }, 'حفظ');
+      function (f) { var l = $('[name=lesson]:checked', f); if (!l && !ATT_ONLY) return Promise.reject(new Error('اختر حالة الدرس قبل الانصراف')); marks[sid] = { s: 'انصرف', lesson: l ? l.value : '', time: $('[name=time]', f).value, reason: $('[name=reason]', f).value.trim() }; saved = true; paint(sid); sum(); }, 'حفظ');
     var mo = new MutationObserver(function () { if ($('#modal').innerHTML) return; mo.disconnect(); if (!saved) { if (prev) marks[sid] = prev; else delete marks[sid]; paint(sid); sum(); } });
     mo.observe($('#modal'), { childList: true });
   }
@@ -1893,10 +1896,10 @@ VIEWS.att = function (v) {
     $('#hist').innerHTML = '<table class="tbl hist"><thead><tr><th>الطالب</th>' + days.map(function (d) { return '<th style="text-align:center">' + +d.slice(8) + '<span class="mo">/' + d.slice(5, 7) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
       L.map(function (s) { return '<tr><td class="hn" title="' + esc(s.Name) + '">' + esc(s.Name) + '</td>' + days.map(function (d) { var a = A.find(function (x) { return x.StudentID === s.StudentID && x.Date === d; }); return '<td style="text-align:center">' + (a ? '<i class="dot c-' + (ACLS[a.Status] || '') + '" title="' + esc(a.Status + (a.Lesson ? ' — ' + a.Lesson : '')) + '"></i>' : '<span class="muted">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
-  $('#all').onclick = function () { $$('select.st', v).forEach(function (sel) { marks[sel.dataset.s] = { s: 'أتقن' }; paint(sel.dataset.s); }); sum(); };
+  $('#all').onclick = function () { $$('select.st', v).forEach(function (sel) { marks[sel.dataset.s] = { s: ATT2[0][0] }; paint(sel.dataset.s); }); sum(); };
   $('#sv').onclick = function () {
     var n = Object.keys(marks).length; if (!n) return toast('اختر حالة الطلاب أولاً', true);
-    var bad = Object.keys(marks).find(function (k) { return marks[k].s === 'انصرف' && !marks[k].lesson; }); if (bad) return toast('أكمل بيانات الانصراف', true);
+    var bad = Object.keys(marks).find(function (k) { return marks[k].s === 'انصرف' && !(ATT_ONLY ? marks[k].time : marks[k].lesson); }); if (bad) return toast('أكمل بيانات الانصراف', true);
     var miss = $$('select.st', v).length - n, b = this; b.disabled = true;
     api('saveAttend', { halaqaId: hid, date: date, marks: marks }).then(function () { toast('حُفظ التحضير' + (miss > 0 ? ' — بقي ' + miss + ' بلا حالة' : '')); load(true); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
   };
@@ -1910,9 +1913,10 @@ function monthStats(hid, month) {
   var A = attOf(hid, month + '-01', month + '-31');
   return studentsOf(hid).filter(function (s) { return s.Status !== 'منسحب'; }).map(function (s) {
     var a = A.filter(function (x) { return x.StudentID === s.StudentID; }), n = function (k) { return a.filter(function (x) { return x.Status === k; }).length; };
-    var pres = a.filter(function (x) { return PRESENT.indexOf(x.Status) > -1; }).length, ab = n('غائب'), abx = n('غائب بعذر') + n('مستأذن'), abt = ab + abx, lv = n('انصرف');
+    var pres = a.filter(function (x) { return PRESENT.indexOf(x.Status) > -1; }).length, ab = n('غائب'), abx = n('غائب بعذر') + n('مستأذن'), abt = ab + abx, lv = n('انصرف'), late = n('متأخر');
     var mast = n('أتقن') + a.filter(function (x) { return x.Status === 'انصرف' && x.Lesson === 'أتقن'; }).length;
-    return { id: s.StudentID, name: s.Name, stage: s.Stage, pres: pres, ab: ab, abx: abx, abt: abt, lv: lv, mast: mast, rate: pres + abt ? Math.round(pres / (pres + abt) * 100) : null, mrate: pres ? Math.round(mast / pres * 100) : null, note: '' };
+    var grad = mast + n('لم يتقن') + a.filter(function (x) { return x.Status === 'انصرف' && x.Lesson === 'لم يتقن'; }).length;
+    return { id: s.StudentID, name: s.Name, stage: s.Stage, pres: pres, ab: ab, abx: abx, abt: abt, lv: lv, late: late, mast: mast, grad: grad, rate: pres + abt ? Math.round(pres / (pres + abt) * 100) : null, mrate: grad ? Math.round(mast / grad * 100) : null, note: '' };
   });
 }
 var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -1951,6 +1955,7 @@ function rxFoot(r) { return '<div class="rx-ft"><span>برنامج بيان لت
 /* المراحل السبع التي تغطيها كل خطة */
 var PLAN_STAGES = { '1': [0], '2': [1, 2], '3': [3, 4, 5], '4': [6] };
 function monthLessons(h, month) {
+  if (ATT_ONLY) return '';
   var k = planKey(h); if (!k || !parseInt(h.PlanWeek, 10)) return '';
   var a = curWeek(h, month + '-01'), last = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7), 0)).toISOString().slice(0, 10), b = curWeek(h, last);
   a = Math.max(1, a); b = Math.min(15, b); if (b < a) return '';
@@ -1960,7 +1965,8 @@ function monthLessons(h, month) {
 }
 function autoMsg(x) {
   var l = mlv(x.mrate);
-  if (l < 0) return 'نسعد بانتظام الطالب في الحلقة، ونتطلع إلى حضوره المستمر في الشهر القادم.';
+  if (l < 0) { var n = (x.pres || 0) + (x.abt || 0), r = n ? x.pres / n * 100 : null;
+    return r == null ? 'نتطلع إلى حضور الطالب معنا في الشهر القادم.' : r >= 90 ? 'ما شاء الله، انتظام متميز في الحضور هذا الشهر. نسأل الله له التوفيق والمزيد.' : r >= 75 ? 'حضور طيب هذا الشهر، ونتطلع إلى انتظام أكثر في الشهر القادم.' : 'تكرر غياب الطالب هذا الشهر، ونأمل التعاون على انتظامه، فالحضور المستمر يعينه على ثبات ما تعلّمه.'; }
   return ['ما شاء الله، أداء متميز هذا الشهر، وإتقان واضح للدروس. نسأل الله له التوفيق والمزيد.',
     'أداء طيب وتقدم ملحوظ هذا الشهر، وبالمراجعة المستمرة يصل إلى التميز بإذن الله.',
     'الطالب في تقدم، ويحتاج إلى مزيد من المراجعة في البيت ليثبت ما تعلّمه.',
@@ -1971,8 +1977,8 @@ function stuDoc(r, x) {
   return '<div class="rp rx">' + rpHead('التقرير الشهري للطالب', monthName(r.Month) + ' · ' + (e.Name || ''), String(r.CreatedAt || '').slice(0, 10) || today()) +
     '<div class="rx-who"><div class="nm"><span>اسم الطالب</span><b>' + esc(x.name) + '</b></div><div><span>الحلقة</span><b>' + esc(h.Name || '—') + '</b></div><div><span>المعلم</span><b>' + esc(U(h.TeacherID).Name || '—') + '</b></div><div><span>المستوى</span><b>' + esc(lvlName(h.Level) || '—') + '</b></div></div>' +
     (st.length ? '<div class="rx-jr"><div class="t"><h3>رحلته في بيان</h3><span>المستوى ' + k + ' من 4</span></div><div class="rx-st">' + STAGES.map(function (n, i) { return '<div class="' + (st.indexOf(i) > -1 ? 'on' : i < st[0] ? 'dn' : '') + '"><i></i>' + esc(n) + '</div>'; }).join('') + '</div>' + (ls ? '<div class="rx-ls">' + ls + '</div>' : '') + '</div>' : '') +
-    '<div class="rx-two"><div class="rx-tile"><h3>الحضور</h3><div class="rx-big">' + (x.pres || 0) + ' <small>من ' + days + ' يوماً</small></div><div class="rx-bar"><i style="width:' + (days ? Math.round(x.pres / days * 100) : 0) + '%"></i></div><div class="rx-det"><span>غياب بعذر: ' + (x.abx || 0) + '</span><span>غياب بدون عذر: ' + (x.ab || 0) + '</span><span>انصراف مبكر: ' + (x.lv || 0) + '</span></div></div>' +
-    '<div class="rx-tile"><h3>إتقان الدروس</h3><div class="rx-big">' + (l < 0 ? '—' : MLV[l]) + '</div><div class="rx-sc">' + MLV.map(function (n, i) { return '<div class="' + (i === l ? 'on' : '') + '">' + n + '</div>'; }).join('') + '</div>' + (x.pres ? '<div class="rx-det"><span>أتقن ' + (x.mast || 0) + ' من ' + x.pres + ' درساً حضرها</span></div>' : '') + '</div></div>' +
+    '<div class="rx-two' + (l < 0 ? ' one' : '') + '"><div class="rx-tile"><h3>الحضور</h3><div class="rx-big">' + (x.pres || 0) + ' <small>من ' + days + ' يوماً</small></div><div class="rx-bar"><i style="width:' + (days ? Math.round(x.pres / days * 100) : 0) + '%"></i></div><div class="rx-det"><span>غياب بعذر: ' + (x.abx || 0) + '</span><span>غياب بدون عذر: ' + (x.ab || 0) + '</span><span>انصراف مبكر: ' + (x.lv || 0) + '</span>' + (x.late ? '<span>تأخر: ' + x.late + '</span>' : '') + '</div></div>' +
+    (l < 0 ? '' : '<div class="rx-tile"><h3>إتقان الدروس</h3><div class="rx-big">' + (l < 0 ? '—' : MLV[l]) + '</div><div class="rx-sc">' + MLV.map(function (n, i) { return '<div class="' + (i === l ? 'on' : '') + '">' + n + '</div>'; }).join('') + '</div>' + (x.pres ? '<div class="rx-det"><span>أتقن ' + (x.mast || 0) + ' من ' + (x.grad || x.pres) + ' درساً حضرها</span></div>' : '') + '</div>') + '</div>' +
     '<div class="rx-msg"><h3>رسالة المعلم</h3><p>' + esc(x.note || autoMsg(x)) + '</p></div>' +
     '<div class="rx-tip"><b>للمتابعة في البيت:</b> مراجعة درس اليوم مع الطالب عشر دقائق، وقراءة كلمات الدرس معه بصوت مسموع، تعين على ثبات ما تعلّمه.</div>' +
     rxSigs(r) + rxFoot(r) + '</div>';
@@ -1980,13 +1986,13 @@ function stuDoc(r, x) {
 function halDoc(r) {
   var h = H(r.HalaqaID), e = E(h.EntityID), rows = repSort(repRows(r));
   var avg = function (k) { var L = rows.filter(function (x) { return x[k] != null; }); return L.length ? Math.round(L.reduce(function (s, x) { return s + x[k]; }, 0) / L.length) : null; };
-  var dset = {}; attOf(r.HalaqaID, r.Month + '-01', r.Month + '-31').forEach(function (a) { dset[a.Date] = 1; });
+  var MS = rows.some(function (x) { return x.mrate != null; }), dset = {}; attOf(r.HalaqaID, r.Month + '-01', r.Month + '-31').forEach(function (a) { dset[a.Date] = 1; });
   var nd = Object.keys(dset).length || Math.max.apply(null, rows.map(function (x) { return (x.pres || 0) + (x.abt || 0); }).concat([0]));
   return '<div class="rp rx">' + rpHead('التقرير الشهري للحلقة', monthName(r.Month) + ' · للإدارة', String(r.CreatedAt || '').slice(0, 10) || today()) +
     '<div class="rx-who"><div class="nm"><span>الحلقة</span><b>' + esc(h.Name || '—') + '</b></div><div><span>الجهة</span><b>' + esc(e.Name || '—') + '</b></div><div><span>المعلم</span><b>' + esc(U(h.TeacherID).Name || '—') + '</b></div><div><span>المشرف</span><b>' + esc(U(r.SupervisorID).Name || '—') + '</b></div></div>' +
-    '<div class="rx-kp"><div class="k"><span>عدد الطلاب</span><b>' + rows.length + '</b></div><div><span>متوسط الحضور</span><b>' + pctCell(avg('rate')) + '</b></div><div><span>متوسط الإتقان</span><b>' + pctCell(avg('mrate')) + '</b></div><div><span>أيام التحضير</span><b>' + nd + '</b></div></div>' +
-    '<table class="rx-tb"><thead><tr><th>م</th><th>الطالب</th><th>الحضور</th><th>الإتقان</th><th>ملاحظة</th></tr></thead><tbody>' +
-    rows.map(function (x, i) { var l = mlv(x.mrate); return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + (x.pres || 0) + ' من ' + ((x.pres || 0) + (x.abt || 0)) + '</td><td><span class="rx-pl rx-p' + (l + 1) + '">' + (l < 0 ? '—' : MLV[l]) + '</span></td><td class="w">' + esc(x.note || '—') + '</td></tr>'; }).join('') + '</tbody></table>' +
+    '<div class="rx-kp' + (MS ? '' : ' k3') + '"><div class="k"><span>عدد الطلاب</span><b>' + rows.length + '</b></div><div><span>متوسط الحضور</span><b>' + pctCell(avg('rate')) + '</b></div>' + (MS ? '<div><span>متوسط الإتقان</span><b>' + pctCell(avg('mrate')) + '</b></div>' : '') + '<div><span>أيام التحضير</span><b>' + nd + '</b></div></div>' +
+    '<table class="rx-tb"><thead><tr><th>م</th><th>الطالب</th><th>الحضور</th>' + (MS ? '<th>الإتقان</th>' : '') + '<th>ملاحظة</th></tr></thead><tbody>' +
+    rows.map(function (x, i) { var l = mlv(x.mrate); return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + (x.pres || 0) + ' من ' + ((x.pres || 0) + (x.abt || 0)) + '</td>' + (MS ? '<td><span class="rx-pl rx-p' + (l + 1) + '">' + (l < 0 ? '—' : MLV[l]) + '</span></td>' : '') + '<td class="w">' + esc(x.note || '—') + '</td></tr>'; }).join('') + '</tbody></table>' +
     (r.Notes ? '<div class="rx-note"><b>ملاحظة المشرف:</b> ' + esc(r.Notes) + '</div>' : '') + rxSigs(r) + rxFoot(r) + '</div>';
 }
 function stuName(r, x) { return fileSafe('تقرير ' + x.name + ' - ' + monthName(r.Month) + '.pdf'); }
@@ -1997,7 +2003,7 @@ function prevMonth() { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth()
 VIEWS.reps = function (v) {
   var d = S.d;
   v.innerHTML = '<div class="h no-print"><h2>' + (S.me.role === 'admin' ? 'التقارير الشهرية للحلقات' : 'التقارير الشهرية للطلاب') + '</h2><span class="sp"></span>' + (S.me.role === 'sup' ? '<button class="btn terra" id="add">+ إصدار تقرير</button>' : '') + '</div>' +
-    (S.me.role === 'admin' ? '' : '<p class="muted no-print" style="font-size:.85rem;margin:-.4rem 0 .8rem">يُصدر تقرير كل حلقة في نهاية كل شهر من نتائج التحضير والإتقان، ثم يُحمّل ويُرفع في نافذة «التقارير الدورية لأولياء الأمور».</p>') + '<div class="card no-print" id="list"></div><div id="sheet"></div>';
+    (S.me.role === 'admin' ? '' : '<p class="muted no-print" style="font-size:.85rem;margin:-.4rem 0 .8rem">يُصدر تقرير كل حلقة في نهاية كل شهر من التحضير، ثم يُحمّل ويُرفع في نافذة «التقارير الدورية لأولياء الأمور».</p>') + '<div class="card no-print" id="list"></div><div id="sheet"></div>';
   var adm = S.me.role === 'admin', up = (d.evidence || []).filter(function (x) { return x.Kind === 'up_reports'; }), fm = '', fe = '';
   if (adm) {
     var months = d.reports.map(function (r) { return r.Month; }).concat([prevMonth()]).filter(function (m, i, a) { return m && a.indexOf(m) === i; }).sort().reverse(); fm = months[0];
@@ -2031,8 +2037,8 @@ VIEWS.reps = function (v) {
     function rs() {
       var hid = $('[name=HalaqaID]', f).value, mo = $('[name=Month]', f).value; if (!hid || !mo) { $('#rs').innerHTML = ''; return; }
       var rows = monthStats(hid, mo), old = {}; ((data && data.rows) || []).forEach(function (x) { old[x.id] = x.note; });
-      $('#rs').innerHTML = !rows.length ? '<p class="muted">لا يوجد طلاب في الحلقة.</p>' : '<p class="muted" style="font-size:.84rem">الأرقام تُحسب تلقائياً من التحضير. رسالة المعلم لكل طالب تظهر في تقريره (اختيارية، وتُكتب رسالة مناسبة لمستواه تلقائياً إن بقيت فارغة):</p><div class="att">' +
-        rows.map(function (x) { return '<div class="arow" style="flex-wrap:wrap"><span class="n">' + esc(x.name) + '</span><span class="pill g">حضور ' + pctCell(x.rate) + '</span><span class="pill">إتقان ' + pctCell(x.mrate) + '</span><input type="text" data-n="' + x.id + '" placeholder="رسالة المعلم للطالب" value="' + esc(old[x.id] || '') + '" style="flex-basis:100%"></div>'; }).join('') + '</div>';
+      $('#rs').innerHTML = !rows.length ? '<p class="muted">لا يوجد طلاب في الحلقة.</p>' : '<p class="muted" style="font-size:.84rem">الأرقام تُحسب تلقائياً من التحضير. رسالة المعلم لكل طالب تظهر في تقريره (اختيارية، وتُكتب رسالة مناسبة تلقائياً إن بقيت فارغة):</p><div class="att">' +
+        rows.map(function (x) { return '<div class="arow" style="flex-wrap:wrap"><span class="n">' + esc(x.name) + '</span><span class="pill g">حضور ' + pctCell(x.rate) + '</span>' + (x.mrate == null ? '' : '<span class="pill">إتقان ' + pctCell(x.mrate) + '</span>') + '<input type="text" data-n="' + x.id + '" placeholder="رسالة المعلم للطالب" value="' + esc(old[x.id] || '') + '" style="flex-basis:100%"></div>'; }).join('') + '</div>';
     }
     $('[name=HalaqaID]', f).onchange = rs; $('[name=Month]', f).onchange = rs; rs();
   }
