@@ -1326,7 +1326,7 @@ function rqEdit(r) {
         NS.forEach(function (n, k) { var o = slots[n], t = L[k] || { n: '', p: '' }; if (o.ni != null && t.n !== String(V[o.ni] || '').trim()) set[H[o.ni]] = t.n; if (o.pi != null && t.p !== String(V[o.pi] || '').trim()) set[H[o.pi]] = t.p; });
         for (var k = NS.length, mx = NS[NS.length - 1]; k < L.length; k++) { set['المرشح ' + (mx + k - NS.length + 1)] = L[k].n; set['جوال المرشح ' + (mx + k - NS.length + 1)] = L[k].p; } }
       if (!Object.keys(set).length) return Promise.reject(new Error('لم يتغيّر شيء'));
-      return api('reqEdit', { ref: r.Ref, set: set }).then(function () { RQ.hc = {}; RQ.oc = {}; return rqAfter(r.Ref, 'حُفظت التعديلات'); });
+      return api('reqEdit', { ref: r.Ref, set: set }).then(function () { RQ.hc = {}; RQ.oc = {}; RQ.rk = null; RQ.rkAt = 0; RQ.rkP = null; return rqAfter(r.Ref, 'حُفظت التعديلات'); });
     }, 'حفظ التعديلات');
     if (!NS.length) return;
     var box = $('#rqeT', f), row = function (t) { var d = document.createElement('div'); d.className = 'rqe-r'; d.innerHTML = '<span class="no"></span><input class="tn" placeholder="اسم المعلم" value="' + esc(t.n) + '"><input class="tp" placeholder="الجوال" dir="ltr" value="' + esc(t.p) + '"><button type="button" class="rm" aria-label="حذف">×</button>'; $('.rm', d).onclick = function () { d.remove(); num(); }; box.appendChild(d); num(); };
