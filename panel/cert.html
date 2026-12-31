@@ -125,7 +125,8 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.7}
 .pill.t{background:var(--teal-soft);color:var(--teal)}.pill.r{background:#F6E3E0;color:var(--brick)}.pill.o{background:var(--terra);color:#fff}
 .cfm{border:1px solid var(--line);border-radius:12px;overflow:hidden}.cfm div{display:flex;justify-content:space-between;gap:1rem;padding:.55rem .8rem}.cfm div:nth-child(odd){background:var(--bg)}.cfm span{color:var(--muted);white-space:nowrap}.cfm b{font-weight:normal;color:var(--navy);overflow-wrap:anywhere}
 .inp.need{border-color:#E3AE55;background:var(--amber-soft)}
-@media (max-width:560px){.rg-r{flex-wrap:wrap}.rg-r .btn{width:100%}.rg-t{flex:1;justify-content:center}}
+.rg-x{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--brick);cursor:pointer}.rg-x:hover{background:rgba(200,80,60,.12)}html[data-theme="dark"] .rg-x{color:#EE968A}
+@media (max-width:560px){.rg-r{flex-wrap:wrap}.rg-r .btn{flex:1}.rg-r .i{flex-basis:100%}.rg-t{flex:1;justify-content:center}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.2rem}
 .card h2{margin:0 0 1rem;font-size:1.1rem;color:var(--navy);display:flex;align-items:center;gap:.45rem}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:.2rem .8rem}.fg .full{grid-column:1/-1}
@@ -1077,10 +1078,22 @@ function renderRegs() {
     var q = RG.q.trim().toLowerCase(), M = L[RG.tab].filter(function (r) { return (!RG.no || r.no === RG.no) && (!q || (r.name + ' ' + r.phone + ' ' + r.email).toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     $('#rgL').innerHTML = M.map(function (r) {
       var st = regState(r), dr = (S.drafts || []).some(function (x) { return regKey(x) === r.key; }), nw = r.at && Date.now() - new Date(r.at) < 864e5;
-      return '<div class="rg-r"><div class="i"><b>' + esc(r.name) + '</b><div>' + (nw ? '<span class="pill o">جديد</span>' : '') + '<span class="pill t">ركائز ' + esc(r.no || '—') + '</span>' + (st === 'ready' ? '<span class="pill g">' + esc(r.grade) + '</span>' : st === 'redo' ? '<span class="pill r">إعادة</span>' : '') + (r.fee ? '<span class="pill g">' + (r.fee === 'paid' ? 'سدّد الرسوم' : 'معفى من الرسوم') + '</span>' : '<span class="pill a">بانتظار السداد</span>') + (dr ? '<span class="pill t">له مسودة</span>' : '') + (r.at ? '<span class="muted">' + esc(new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).replace(/-/g, '/')) + '</span>' : '') + '</div></div><button type="button" class="btn ' + (st === 'ready' ? 'terra' : 'ghost') + ' sm" data-rk="' + esc(r.key) + '">إكمال اعتماد الشهادة</button></div>';
+      return '<div class="rg-r"><div class="i"><b>' + esc(r.name) + '</b><div>' + (nw ? '<span class="pill o">جديد</span>' : '') + '<span class="pill t">ركائز ' + esc(r.no || '—') + '</span>' + (st === 'ready' ? '<span class="pill g">' + esc(r.grade) + '</span>' : st === 'redo' ? '<span class="pill r">إعادة</span>' : '') + (r.fee ? '<span class="pill g">' + (r.fee === 'paid' ? 'سدّد الرسوم' : 'معفى من الرسوم') + '</span>' : '<span class="pill a">بانتظار السداد</span>') + (dr ? '<span class="pill t">له مسودة</span>' : '') + (r.at ? '<span class="muted">' + esc(new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).replace(/-/g, '/')) + '</span>' : '') + '</div></div><button type="button" class="btn ' + (st === 'ready' ? 'terra' : 'ghost') + ' sm" data-rk="' + esc(r.key) + '">إكمال اعتماد الشهادة</button><button type="button" class="rg-x" data-rx="' + esc(r.key) + '" title="حذف من القائمة" aria-label="حذف ' + esc(r.name) + ' من القائمة"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
     }).join('') || '<p class="muted" style="margin:0">لا نتائج.</p>';
     $$('[data-rk]', el).forEach(function (b) { b.onclick = function () { var dr = (S.drafts || []).find(function (x) { return regKey(x) === b.dataset.rk; }); openForm(dr ? clone(dr) : regForm(S.regs.find(function (x) { return x.key === b.dataset.rk; }))); }; });
+    $$('[data-rx]', el).forEach(function (b) { b.onclick = function () { regHide(S.regs.find(function (x) { return x.key === b.dataset.rx; })); }; });
   }
+}
+/* حذف مسجل من قائمة إصدار الشهادات عند جميع المشرفين، ولا يُحذف تسجيله من جدول التسجيل */
+function regHide(r) {
+  if (!r) return;
+  modal('حذف من قائمة الشهادات', '<p style="line-height:1.8">حذف <b>' + esc(r.name) + '</b>' + (r.no ? ' (ركائز ' + esc(r.no) + ')' : '') + ' من قائمة إصدار الشهادات؟<br>سيختفي اسمه عند جميع المشرفين، ويبقى تسجيله في جدول التسجيل كما هو.</p>', function () {
+    return api('certHide', { key: r.key, name: r.name }).then(function () {
+      S.regs = (S.regs || []).filter(function (x) { return x.key !== r.key; });
+      var l = $('#rgL'), top = l ? l.scrollTop : 0; renderRegs(); if ($('#rgL')) $('#rgL').scrollTop = top;
+      toast('حُذف من القائمة: ' + r.name);
+    });
+  }, false, 'نعم، حذف');
 }
 /* يُحدَّث تلقائياً كل 45 ثانية دون المساس بالاستمارة المفتوحة */
 var rgBusy = false;
