@@ -285,7 +285,7 @@ html[data-theme="dark"] .rq-hx b{color:#4FD1D9}html[data-theme="dark"] .rq-hx.ne
 .dupbadge{display:inline-flex;align-items:center;margin-inline-end:.45rem;padding:.08rem .5rem;border-radius:6px;background:#BA4B3E;color:#fff;font-size:.72rem;font-weight:800;vertical-align:2px}
 .rqrow .sub{display:block;color:var(--muted);font-size:.8rem;font-weight:400}
 .rqlast{max-width:280px;color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tbl td .rqlast,.tbl td .rqlast *{white-space:nowrap}.rqlast .sub{overflow:hidden;text-overflow:ellipsis}
+.tbl td .rqlast,.tbl td .rqlast *{white-space:nowrap}.rqlast .rqn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.rqlast .sub{overflow:hidden;text-overflow:ellipsis}
 .st-جديد{background:#E7ECF4;color:var(--navy)}
 .st-تم{background:var(--teal-soft);color:var(--teal)}
 .st-بانتظار{background:var(--terra-soft);color:#A65C40}
@@ -1194,7 +1194,7 @@ VIEWS.reqs = function (v) {
           stu: function () { return esc((r.Extra || {})['عدد الطلاب المتوقع'] || '—'); },
           st: function () { return rqPill(rqSt(r)) + (rqClosed(r) ? '<span class="sub">' + esc(rqClosed(r)) + '</span>' : '') + (rqStale(r) && dk == null ? ' <span class="pill b">حان وقت المتابعة</span>' : ''); },
           act: function () { var n = rqNext(r); return n ? '<button type="button" class="rqact' + (r.Status === RQ_NO ? ' out' : '') + '" data-act="' + esc(n) + '">' + esc(n) + '</button>' : '<span class="muted">—</span>'; },
-          last: function () { return '<div class="rqlast">' + (l ? esc(String(l.Note || '').indexOf(RQ_CLOSE) === 0 ? 'أُغلق الطلب' : (l.Outcome ? l.Outcome + (rqNoteTxt(l.Note) ? ' — ' : '') : '') + rqNoteTxt(l.Note)) + '<span class="sub">' + esc(rqAgo(l.At)) + ' · ' + esc(l.ByName) + '</span>' : '<span class="muted">—</span>') + (rqDue(r) ? '<span class="rqdue' + (rqDue(r) <= today() ? ' late' : '') + '">المتابعة: ' + esc(rqDay(rqDue(r))) + '</span>' : '') + '</div>'; }
+          last: function () { return '<div class="rqlast">' + (l ? '<span class="rqn">' + esc(String(l.Note || '').indexOf(RQ_CLOSE) === 0 ? 'أُغلق الطلب' : /^عُدّل الطلب/.test(rqNoteTxt(l.Note)) ? 'عُدّلت بيانات الطلب' : (l.Outcome ? l.Outcome + (rqNoteTxt(l.Note) ? ' — ' : '') : '') + rqNoteTxt(l.Note)) + '</span><span class="sub">' + esc(rqAgo(l.At)) + ' · ' + esc(l.ByName) + '</span>' : '<span class="muted">—</span>') + (rqDue(r) ? '<span class="rqdue' + (rqDue(r) <= today() ? ' late' : '') + '">المتابعة: ' + esc(rqDay(rqDue(r))) + '</span>' : '') + '</div>'; }
         };
         return '<tr class="rqrow' + (dk != null ? ' isdup dg' + dk : SIM[r.Ref] ? ' issim' : '') + '" data-r="' + esc(r.Ref) + '">' + CO.map(function (c) { return '<td class="c-' + c + '">' + C[c]() + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div>';
