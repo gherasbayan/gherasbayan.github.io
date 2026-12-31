@@ -118,7 +118,7 @@ textarea.inp{min-height:110px;resize:vertical;line-height:1.7}
 .rg-t.hot{border-color:var(--terra)}.rg-t.hot .ic{color:var(--terra)}.rg-t.hot em{background:var(--terra);color:#fff}
 .rg-h .sp{flex:1}.rg-b{border-top:1px solid var(--line);padding:.8rem .9rem}
 .rg-f{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem}.rg-f .inp{width:auto;flex:1;min-width:170px}
-.rg-f button{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 .8rem;color:var(--muted)}.rg-f button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.rg-f button{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 .8rem;color:var(--muted)}.rg-f button.on{background:var(--navy);border-color:var(--navy);color:#fff}.rg-f button em{font-style:normal;display:inline-block;min-width:24px;text-align:center;border-radius:999px;padding:.05rem .45rem;margin-inline-start:.45rem;background:var(--bg);color:var(--muted);font-size:.8rem}.rg-f button.on em{background:rgba(255,255,255,.2);color:#fff}
 .rg-l{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:.4rem}
 .rg-r{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem}
 .rg-r .i{flex:1;min-width:0}.rg-r .i b{display:block;font-weight:normal;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg-r .i div{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;margin-top:.2rem}
@@ -1008,7 +1008,7 @@ function sendCert() {
       var typed = {}; Object.keys(c.data).forEach(function (k) { if (c.data[k]) typed[k] = c.data[k]; });
       var data = Object.assign({}, j.row, typed, pubExtra(c.extra), { 'رقم الاعتماد': j.num });
       S.drafts = S.drafts.filter(function (x) { return x.id !== c.id; });
-      return mailCert(j.num, data, rk).then(function (m) { S.regs = (S.regs || []).filter(function (x) { return x.key !== rk; }); F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; if (m.saved === false) setTimeout(function () { toast('أُرسلت الشهادة، لكن لم تُحفظ نسختها في مجلد الشهادات', true); }, 3000); F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); $('#iss').scrollTop = 0; toast('أُرسلت الشهادة بنجاح'); },
+      return mailCert(j.num, data, rk).then(function (m) { S.regs = (S.regs || []).filter(function (x) { return x.key !== rk; }); F.done = { num: j.num, name: c.data['اسم المعلم'], to: m.to, data: data }; if (m.saved === false) setTimeout(function () { toast('أُرسلت الشهادة، لكن تعذّر حفظ نسختها في المجلد أو رابطها في الجدول', true); }, 3000); F.cur = null; S.rows.push(Object.assign({ _id: j.num }, data)); refreshNums(); renderIssue(); $('#iss').scrollTop = 0; toast('أُرسلت الشهادة بنجاح'); },
         function (e) { F.cur = null; renderIssue(); retryBox(j.num, data, e, rk); });
     }).catch(function (e) { b.disabled = false; b.textContent = 'إرسال الشهادة'; throw e; });
   }, false, 'تأكيد الإرسال');
@@ -1066,7 +1066,7 @@ function renderRegs() {
     '<span class="sp"></span><button type="button" class="btn ghost" id="rgMan"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>إدخال يدوي كامل</button></div>';
   if (RG.tab) {
     var all = L[RG.tab], nos = all.map(function (r) { return r.no; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }).sort(); if (RG.no && nos.indexOf(RG.no) < 0) RG.no = '';
-    h += '<div class="rg-b">' + (all.length ? '<div class="rg-f"><input class="inp" id="rgQ" placeholder="بحث بالاسم أو الجوال أو البريد" aria-label="بحث" value="' + esc(RG.q) + '"><button type="button" data-rn="" class="' + (RG.no ? '' : 'on') + '">الكل</button>' + nos.map(function (n) { return '<button type="button" data-rn="' + esc(n) + '" class="' + (RG.no === n ? 'on' : '') + '">ركائز ' + esc(n) + '</button>'; }).join('') + '</div><div class="rg-l" id="rgL"></div>' : '<p class="muted" style="margin:0">' + (RG.tab === 'ready' ? 'لا يوجد من ينتظر الاعتماد.' : 'لا يوجد مسجلون.') + '</p>') + '</div>';
+    h += '<div class="rg-b">' + (all.length ? '<div class="rg-f"><input class="inp" id="rgQ" placeholder="بحث بالاسم أو الجوال أو البريد" aria-label="بحث" value="' + esc(RG.q) + '"><button type="button" data-rn="" class="' + (RG.no ? '' : 'on') + '">الكل<em>' + all.length + '</em></button>' + nos.map(function (n) { return '<button type="button" data-rn="' + esc(n) + '" class="' + (RG.no === n ? 'on' : '') + '">ركائز ' + esc(n) + '<em>' + all.filter(function (r) { return r.no === n; }).length + '</em></button>'; }).join('') + '</div><div class="rg-l" id="rgL"></div>' : '<p class="muted" style="margin:0">' + (RG.tab === 'ready' ? 'لا يوجد من ينتظر الاعتماد.' : 'لا يوجد مسجلون.') + '</p>') + '</div>';
   }
   el.innerHTML = h; el.hidden = false;
   $$('[data-rt]', el).forEach(function (b) { b.onclick = function () { RG.tab = RG.tab === b.dataset.rt ? '' : b.dataset.rt; RG.no = RG.q = ''; renderRegs(); }; });
@@ -1077,22 +1077,10 @@ function renderRegs() {
     var q = RG.q.trim().toLowerCase(), M = L[RG.tab].filter(function (r) { return (!RG.no || r.no === RG.no) && (!q || (r.name + ' ' + r.phone + ' ' + r.email).toLowerCase().indexOf(q) > -1); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     $('#rgL').innerHTML = M.map(function (r) {
       var st = regState(r), dr = (S.drafts || []).some(function (x) { return regKey(x) === r.key; }), nw = r.at && Date.now() - new Date(r.at) < 864e5;
-      return '<div class="rg-r"><div class="i"><b>' + esc(r.name) + '</b><div>' + (nw ? '<span class="pill o">جديد</span>' : '') + '<span class="pill t">ركائز ' + esc(r.no || '—') + '</span>' + (st === 'ready' ? '<span class="pill g">' + esc(r.grade) + '</span>' : st === 'redo' ? '<span class="pill r">إعادة</span>' : '') + (r.fee ? '<span class="pill g">' + (r.fee === 'paid' ? 'سدّد الرسوم' : 'معفى من الرسوم') + '</span>' : '<span class="pill a">بانتظار السداد</span>') + (dr ? '<span class="pill t">له مسودة</span>' : '') + (r.at ? '<span class="muted">' + esc(new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).replace(/-/g, '/')) + '</span>' : '') + '</div></div><button type="button" class="btn ' + (st === 'ready' ? 'terra' : 'ghost') + ' sm" data-rk="' + esc(r.key) + '">إكمال اعتماد الشهادة</button><button type="button" class="btn ghost sm" data-rd="' + esc(r.key) + '"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>تم إنشاء شهادة له</button></div>';
+      return '<div class="rg-r"><div class="i"><b>' + esc(r.name) + '</b><div>' + (nw ? '<span class="pill o">جديد</span>' : '') + '<span class="pill t">ركائز ' + esc(r.no || '—') + '</span>' + (st === 'ready' ? '<span class="pill g">' + esc(r.grade) + '</span>' : st === 'redo' ? '<span class="pill r">إعادة</span>' : '') + (r.fee ? '<span class="pill g">' + (r.fee === 'paid' ? 'سدّد الرسوم' : 'معفى من الرسوم') + '</span>' : '<span class="pill a">بانتظار السداد</span>') + (dr ? '<span class="pill t">له مسودة</span>' : '') + (r.at ? '<span class="muted">' + esc(new Date(r.at).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }).replace(/-/g, '/')) + '</span>' : '') + '</div></div><button type="button" class="btn ' + (st === 'ready' ? 'terra' : 'ghost') + ' sm" data-rk="' + esc(r.key) + '">إكمال اعتماد الشهادة</button></div>';
     }).join('') || '<p class="muted" style="margin:0">لا نتائج.</p>';
     $$('[data-rk]', el).forEach(function (b) { b.onclick = function () { var dr = (S.drafts || []).find(function (x) { return regKey(x) === b.dataset.rk; }); openForm(dr ? clone(dr) : regForm(S.regs.find(function (x) { return x.key === b.dataset.rk; }))); }; });
-    $$('[data-rd]', el).forEach(function (b) { b.onclick = function () { regDone(S.regs.find(function (x) { return x.key === b.dataset.rd; })); }; });
   }
-}
-/* من صدرت شهادته خارج هذه الصفحة: تُكتب «نعم» في خانة «استلم الشهادة ؟» بجدول التسجيل فيختفي من القائمة عند جميع المشرفين */
-function regDone(r) {
-  if (!r) return;
-  modal('تم إنشاء شهادة له', '<p style="line-height:1.8">هل صدرت شهادة <b>' + esc(r.name) + '</b> في ركائز ' + esc(r.no || '—') + '؟<br>سيختفي اسمه من القائمة عند جميع المشرفين، ولن تُرسل له شهادة من هنا.</p>', function () {
-    return api('certDone', { key: r.key }).then(function () {
-      S.regs = (S.regs || []).filter(function (x) { return x.key !== r.key; });
-      var l = $('#rgL'), top = l ? l.scrollTop : 0; renderRegs(); if ($('#rgL')) $('#rgL').scrollTop = top;
-      toast('أُخفي من القائمة: ' + r.name);
-    });
-  }, false, 'نعم، صدرت شهادته');
 }
 /* يُحدَّث تلقائياً كل 45 ثانية دون المساس بالاستمارة المفتوحة */
 var rgBusy = false;
