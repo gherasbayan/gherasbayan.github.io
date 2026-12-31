@@ -1317,19 +1317,20 @@ function rqEdit(r) {
     var inp = function (i) { var h = H[i], long = /ملاحظ/.test(h) || String(V[i] || '').length > 60; return field('h' + i, esc(h === 'اسم المسجد / الجامع' ? 'اسم المسجد / الجامع / الدار / المدرسة النسائية' : h), long ? 'textarea' : 'text', V[i] || '', { full: long || /اسم الجهة|رابط/.test(h), rows: 2, dir: /جوال|البريد|رابط/.test(h) ? 'ltr' : '' }); };
     var html = G.map(function (g) { var ix = H.map(function (h, i) { return i; }).filter(function (i) { return !used[i] && g[1].test(H[i]); }); ix.forEach(function (i) { used[i] = 1; }); return ix.length ? '<h4 class="rqe-h">' + g[0] + '</h4><div class="fgrid">' + ix.map(inp).join('') + '</div>' : ''; }).join('');
     var NS = Object.keys(slots).map(Number).sort(function (a, b) { return a - b; }), T0 = NS.map(function (n) { var o = slots[n]; return { n: o.ni != null ? V[o.ni] || '' : '', p: o.pi != null ? V[o.pi] || '' : '' }; }).filter(function (t) { return t.n.trim() || t.p.trim(); });
-    if (NS.length) html += '<h4 class="rqe-h">المرشحون <small>حتى ' + NS.length + '</small></h4><div class="rqe-t" id="rqeT"></div><button type="button" class="btn ghost sm" id="rqeAdd">+ إضافة معلم</button>';
+    if (NS.length) html += '<h4 class="rqe-h">المرشحون</h4><div class="rqe-t" id="rqeT"></div><button type="button" class="btn ghost sm" id="rqeAdd">+ إضافة معلم</button>';
     var f = modal('تعديل بيانات الطلب — ' + r.Entity, '<div class="rqe">' + html + '</div>', function (f) {
       var set = {};
       $$('[name^=h]', f).forEach(function (x) { var i = +x.name.slice(1); if (String(x.value).trim() !== String(V[i] || '').trim()) set[H[i]] = x.value.trim(); });
       if (NS.length) { var L = $$('.rqe-r', f).map(function (row) { return { n: $('.tn', row).value.trim(), p: $('.tp', row).value.trim() }; }).filter(function (t) { return t.n || t.p; });
         if (L.some(function (t) { return !t.n; })) return Promise.reject(new Error('اكتب اسم كل معلم مرشح'));
-        NS.forEach(function (n, k) { var o = slots[n], t = L[k] || { n: '', p: '' }; if (o.ni != null && t.n !== String(V[o.ni] || '').trim()) set[H[o.ni]] = t.n; if (o.pi != null && t.p !== String(V[o.pi] || '').trim()) set[H[o.pi]] = t.p; }); }
+        NS.forEach(function (n, k) { var o = slots[n], t = L[k] || { n: '', p: '' }; if (o.ni != null && t.n !== String(V[o.ni] || '').trim()) set[H[o.ni]] = t.n; if (o.pi != null && t.p !== String(V[o.pi] || '').trim()) set[H[o.pi]] = t.p; });
+        for (var k = NS.length, mx = NS[NS.length - 1]; k < L.length; k++) { set['المرشح ' + (mx + k - NS.length + 1)] = L[k].n; set['جوال المرشح ' + (mx + k - NS.length + 1)] = L[k].p; } }
       if (!Object.keys(set).length) return Promise.reject(new Error('لم يتغيّر شيء'));
       return api('reqEdit', { ref: r.Ref, set: set }).then(function () { RQ.hc = {}; RQ.oc = {}; return rqAfter(r.Ref, 'حُفظت التعديلات'); });
     }, 'حفظ التعديلات');
     if (!NS.length) return;
     var box = $('#rqeT', f), row = function (t) { var d = document.createElement('div'); d.className = 'rqe-r'; d.innerHTML = '<span class="no"></span><input class="tn" placeholder="اسم المعلم" value="' + esc(t.n) + '"><input class="tp" placeholder="الجوال" dir="ltr" value="' + esc(t.p) + '"><button type="button" class="rm" aria-label="حذف">×</button>'; $('.rm', d).onclick = function () { d.remove(); num(); }; box.appendChild(d); num(); };
-    var num = function () { $$('.rqe-r', box).forEach(function (d, k) { $('.no', d).textContent = (k + 1) + '.'; }); $('#rqeAdd', f).disabled = $$('.rqe-r', box).length >= NS.length; };
+    var num = function () { $$('.rqe-r', box).forEach(function (d, k) { $('.no', d).textContent = (k + 1) + '.'; }); };
     (T0.length ? T0 : [{ n: '', p: '' }]).forEach(row);
     $('#rqeAdd', f).onclick = function () { row({ n: '', p: '' }); var l = $$('.rqe-r .tn', box).pop(); if (l) l.focus(); };
   }).catch(function (e) { toast(e.message, true); });
