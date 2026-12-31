@@ -572,7 +572,7 @@ function btnBusy(b, t) {
 var BUSY = { reqRow: 'جارٍ التحميل…', reqEdit: 'جارٍ الحفظ…', reqWa: 'جارٍ التسجيل…', saveUser: 'جارٍ الحفظ…', saveEntity: 'جارٍ الحفظ…', saveHalaqa: 'جارٍ الحفظ…', saveStudent: 'جارٍ الحفظ…', saveProfile: 'جارٍ الحفظ…', saveForm: 'جارٍ الحفظ…', saveCfg: 'جارٍ الحفظ…', saveAttend: 'جارٍ حفظ الحضور…', saveQuiz: 'جارٍ الحفظ…', saveSig: 'جارٍ الحفظ…', saveVisit: 'جارٍ الحفظ…', saveReport: 'جارٍ الحفظ…', setScore: 'جارٍ الحفظ…', setPerms: 'جارٍ الحفظ…',
   reqNote: 'جارٍ الحفظ…', reqStatus: 'جارٍ التحديث…', reqApprove: 'جارٍ الاعتماد…', reqDelete: 'جارٍ الحذف…', evReview: 'جارٍ الإرسال…', evDelete: 'جارٍ الحذف…', upload: 'جارٍ الرفع…', userStatus: 'جارٍ التحديث…', resetTrust: 'جارٍ الإلغاء…', logoutAll: 'جارٍ الخروج…', folders: 'جارٍ التجهيز…', answer: 'جارٍ الإرسال…' };
 function busyTxt(a) { return BUSY[a] || (/^del/.test(a) ? 'جارٍ الحذف…' : /^save|^set/.test(a) ? 'جارٍ الحفظ…' : ''); }
-var RQW_HOLD = false, API_RD = /^(data|reqs|history|rkOrg|reqRk2|reqRow|rkMap|folders|fursan|rakaez|quizRes|login|emailStart|emailVerify|verify|resend)$/;
+var RQW_HOLD = false, API_RD = /^(data|reqs|history|hoods|rkOrg|reqRk2|reqRow|rkMap|folders|fursan|rakaez|quizRes|login|emailStart|emailVerify|verify|resend)$/;
 function rqWait(on) {
   $$('.mwait,#rqw').forEach(function (x) { x.remove(); }); if (!on) return;
   var box = $('#modal .mbox'), d = document.createElement('div');
@@ -1099,6 +1099,8 @@ function rqSt(r) { return rqClosed(r) ? 'مغلقة' : r.Status; }
 var RQ_GEN = ['مجمع', 'مجمعات', 'حلقات', 'حلقه', 'تحفيظ', 'لتحفيظ', 'القران', 'قران', 'قراني', 'القراني', 'الكريم', 'مسجد', 'جامع', 'جمعيه', 'مدرسه', 'مدارس', 'دار', 'نسائيه', 'النسائيه', 'برنامج', 'بحي', 'حي', 'في', 'ب', 'مسائي', 'صباحي', 'خيريه', 'محافظه', 'بمحافظه', 'نسائي'];
 function rqEnt(t) { return rqNorm(t).replace(/[^\u0621-\u064A0-9 ]/g, ' ').split(' ').filter(Boolean).map(function (w) { return w.replace(/^(ال|بال|لل)(?=..)/, ''); }).filter(function (w) { return RQ_GEN.indexOf(w) < 0 && RQ_GEN.indexOf('ال' + w) < 0; }).join(' '); }
 function rqHood(t) { return rqNorm(t).replace(/^حي\s+/, '').replace(/^ال/, ''); }
+function rqHoodEq(a, b) { a = rqHood(a); b = rqHood(b); if (!a || !b) return false; if (a === b) return true; var A = a.split(/\s+/).map(function (w) { return w.replace(/^ال/, ''); }), B = b.split(/\s+/).map(function (w) { return w.replace(/^ال/, ''); }), S = A.length <= B.length ? A : B, L = S === A ? B : A; return S.every(function (w) { return w.length >= 2 && L.indexOf(w) > -1; }); }
+function rqHoodsLoad() { if (!RQ.hoodP) RQ.hoodP = api('hoods').then(function (j) { RQ.hoods = j.hoods || []; return RQ.hoods; }, function () { RQ.hoodP = null; return []; }); return RQ.hoodP; }
 function rqLL(u) { var m = String(u || ''); try { m = decodeURIComponent(m); } catch (e) {} m = m.match(/(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/); if (!m) return null; var a = +m[1], b = +m[2]; return a > 15 && a < 34 && b > 33 && b < 57 ? [a, b] : null; }
 function rqDist(a, b) { var R = 6371e3, t = Math.PI / 180, x = (b[0] - a[0]) * t, y = (b[1] - a[1]) * t, h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(y / 2) * Math.sin(y / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
 var RQ_PT = null;
@@ -1394,7 +1396,7 @@ function rqCtxBox(r, f, site) {
   var known = null;
   if (ph.length === 9) { var u = users.find(function (x) { return x.EntityID && rqWaNum(x.Phone).slice(-9) === ph; }); if (u && E(u.EntityID).Name) known = { n: E(u.EntityID).Name, by: 'رقم الجوال نفسه لمشرف الجهة' }; }
   if (!known && key) { var e = ents.find(function (x) { return rqEnt(x.Name) === key; }); if (e) known = { n: e.Name, by: 'اسم مطابق بعد التوحيد، تحقق منه' }; }
-  rqPartners().then(function (P) {
+  Promise.all([rqPartners(), rqHoodsLoad()]).then(function (PP) { var P = PP[0], HD = PP[1] || [];
     if (!document.body.contains(d)) return;
     if (!known && key) { var p = P.find(function (x) { return rqEnt(x.n) === key; }); if (p) known = { n: p.n, by: 'اسم مطابق بعد التوحيد، تحقق منه' }; }
     var near = [], seen = {};
@@ -1402,7 +1404,8 @@ function rqCtxBox(r, f, site) {
     near.sort(function (a, b) { return a.m - b.m; }); near = near.slice(0, 4); near.forEach(function (x) { seen[rqEnt(x.n)] = 1; });
     var same = [];
     var cy = rqHood(r.City), sameCity = function (c) { return !cy || !rqHood(c) || rqHood(c) === cy; }, place = esc(r.Hood) + (r.City ? '، ' + esc(r.City) : '');
-    if (hood) { P.forEach(function (x) { if (rqHood(x.h) === hood && sameCity(x.ct || 'الرياض') && !seen[rqEnt(x.n)]) { seen[rqEnt(x.n)] = 1; same.push(x.n); } }); ents.forEach(function (x) { if (rqHood(x.Hood) === hood && sameCity(x.City) && !seen[rqEnt(x.Name)]) { seen[rqEnt(x.Name)] = 1; same.push(x.Name); } }); }
+    var SH = {};
+    if (hood) { P.forEach(function (x) { if (rqHoodEq(x.h, r.Hood) && sameCity(x.ct || 'الرياض') && !seen[rqEnt(x.n)]) { seen[rqEnt(x.n)] = 1; same.push(x.n); if (rqHood(x.h) !== hood) SH[x.n] = x.h; } }); HD.forEach(function (x) { if (rqHoodEq(x.h, r.Hood) && sameCity(x.c || 'الرياض') && !seen[rqEnt(x.n)]) { seen[rqEnt(x.n)] = 1; same.push(x.n); if (rqHood(x.h) !== hood) SH[x.n] = x.h; } }); ents.forEach(function (x) { if (rqHoodEq(x.Hood, r.Hood) && sameCity(x.City) && !seen[rqEnt(x.Name)]) { seen[rqEnt(x.Name)] = 1; same.push(x.Name); } }); }
     if (!known && rqMos(r)) { var pm = P.find(function (x) { return rqNameHit({ Entity: rqMos(r) }, x.n); }); if (pm) known = { n: pm.n, by: 'اسم المسجد / الدار مطابق، تحقق منه' }; }
     near = near.filter(function (x) { return !rqNameHit(r, x.n); }); same = same.filter(function (n) { return !rqNameHit(r, n); });
     if (known) { var kk = rqEnt(known.n); near = near.filter(function (x) { return rqEnt(x.n) !== kk; }); same = same.filter(function (n) { return rqEnt(n) !== kk; }); }
@@ -1412,7 +1415,7 @@ function rqCtxBox(r, f, site) {
     var notes = [];
     if (known) notes.push(['k', I_K, 'جهة سابقة في بيان', esc(known.n) + ' <em>' + esc(known.by) + '</em>']);
     if (near.length) notes.push(['w', I_W, 'جهات قريبة طبّقت بيان', near.map(function (x) { return esc(x.n) + ' <em>' + (x.m < 1000 ? Math.round(x.m / 50) * 50 + ' م' : (x.m / 1000).toFixed(1) + ' كم') + '</em>'; }).join('، ')]);
-    if (same.length) notes.push(['w', I_W, 'جهات طبّقت بيان في الحي نفسه', same.slice(0, 5).map(esc).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '')]);
+    if (same.length) notes.push(['w', I_W, 'جهات طبّقت بيان في الحي نفسه', same.slice(0, 5).map(function (n) { return esc(n) + (SH[n] ? ' <em>' + esc(SH[n]) + '</em>' : ''); }).join('، ') + (same.length > 5 ? ' و' + (same.length - 5) + ' غيرها' : '')]);
     var hh = rqHist(r), isNew = !notes.length && hood && !(hh && hh.n);
     var SM = rqSims(r);
     if (SM.length) notes.unshift(['w', I_W, 'طلبات مشابهة', SM.map(function (y) { return '<span class="shr"><span class="shq">طلب «' + esc(y.o.Entity) + '» <span class="shref" dir="ltr">' + esc(y.o.Ref) + '</span></span>' + (y.nm ? '<span class="shn">اسم قريب في المدينة نفسها' + (y.o.City ? ' (' + esc(y.o.City) + ')' : '') + '</span>' : '') + (y.t.length ? '<span class="shn">معلمون مشتركون: ' + y.t.map(esc).join('، ') + '</span>' : '') + '</span>'; }).join('')]);
