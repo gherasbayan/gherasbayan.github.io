@@ -512,7 +512,9 @@ footer.slim .fl a{direction:ltr;unicode-bidi:isolate}
 .hint{font-size:.82rem;color:var(--muted)}
 .inrow{display:flex;gap:.5rem}.inrow input{flex:1;min-width:0}
 .seg{display:flex;flex-wrap:wrap;gap:.5rem;border-radius:14px;padding:2px}
-.seg label{flex:1 1 140px;position:relative}
+.seg label{flex:1 1 auto;position:relative}
+.seg b{white-space:nowrap}
+@media (max-width:480px){.seg b{font-size:.9rem;padding:.7rem .5rem}}
 .seg input{position:absolute;opacity:0}
 .seg b{display:block;text-align:center;padding:.7rem .8rem;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;color:var(--muted);cursor:pointer;transition:.25s}
 .seg input:checked+b{background:var(--navy);border-color:var(--navy);color:#fff}
